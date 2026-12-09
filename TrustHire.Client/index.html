@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f1">
+  <meta name="description" content="Discover career opportunities and make safer job-search decisions with TrustHire.">
+  <meta name="trusthire-api-url-development" content="http://localhost:5204">
+  <meta name="trusthire-api-url-production" content="">
+  <title>TrustHire — Find work you can feel good about</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div id="app">
+    <header class="site-header" id="site-header">
+      <a class="brand" href="#/" aria-label="TrustHire home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>trust<span class="brand-heavy">hire</span><i>.</i></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+        <span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+        <a href="#/" data-nav="home">Home</a>
+        <a href="#/jobs" data-nav="jobs">Explore jobs</a>
+        <a href="#/#how-it-works" data-section="how-it-works">How it works</a>
+        <a href="#/#about" data-section="about">About us</a>
+      </nav>
+      <div class="header-actions">
+        <a class="button button-quiet button-small" href="#/login">Log in</a>
+        <a class="button button-primary button-small" href="#/signup">Get started <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1"></main>
+    <footer id="site-footer"></footer>
+    <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <script src="config.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
