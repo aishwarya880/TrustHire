@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: trusthire-api
+    runtime: docker
+    rootDir: TrustHire.API
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
+      - key: Jwt__Issuer
+        value: TrustHire.API
+      - key: Jwt__Audience
+        value: TrustHire.Client
+      - key: Jwt__TokenLifetimeMinutes
+        value: "60"
+      - key: Cors__AllowedOrigin
+        value: https://trusthire-gamma.vercel.app
+      - key: AllowedHosts
+        sync: false
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__SigningKey
+        sync: false
