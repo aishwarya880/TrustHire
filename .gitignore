@@ -30,3 +30,5 @@ TrustHire-Release/
 **/appsettings.*.local.json
 Thumbs.db
 .DS_Store
+.vercel
+.env*
