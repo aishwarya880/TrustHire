@@ -5,10 +5,11 @@ TrustHire is a job portal designed to connect students and recruiters while prot
 ## Repository Structure
 
 - `TrustHire.Client/` — Static frontend (HTML5, CSS3, Vanilla JavaScript)
-- `TrustHire.API/` — ASP.NET Core 11.0 Web API with Entity Framework Core and SQL Server
-- `TrustHire.API/database/schema.sql` — Reviewed SQL Server DDL generated from `TrustHireDbContext` for initializing a fresh Production database
+- `api/` — Vercel Serverless API (`Node.js` + `pg`) connected to Neon Postgres for live `trusthire-gamma.vercel.app` deployments
+- `TrustHire.API/` — ASP.NET Core 11.0 Web API with Entity Framework Core and SQL Server (for local development or Docker/Azure/Render hosting)
+- `TrustHire.API/database/schema.sql` — SQL Server DDL generated from `TrustHireDbContext` for initializing a fresh SQL Server database
 - `scripts/build-client.mjs` — Static build script for Vercel that injects `TRUSTHIRE_API_URL_PRODUCTION`
-- `vercel.json` — Vercel static deployment configuration
+- `vercel.json` — Vercel static + serverless deployment configuration
 - `render.yaml` — Render Docker Web Service blueprint for `TrustHire.API`
 
 ## Local Development
@@ -29,31 +30,19 @@ See `TrustHire.API/DEPLOYMENT.md` for production configuration and security guid
    ```
    Open `http://localhost:5500/index.html`.
 
-## Production Deployment
+## Vercel Deployment (Frontend + Neon Postgres Serverless API)
 
-### 1. Frontend on Vercel (`TrustHire.Client`)
-- Live URL: `https://trusthire-gamma.vercel.app` (connected to `aishwarya880/TrustHire` via `vercel.json`).
-- Once `TrustHire.API` is hosted over HTTPS, set the Vercel environment variable:
-  - `TRUSTHIRE_API_URL_PRODUCTION=https://<your-api-domain>`
-- Redeploy Vercel so `scripts/build-client.mjs` injects the live API URL into `dist/index.html`.
+- Live URL: `https://trusthire-gamma.vercel.app`
+- `api/[...route].mjs` implements the TrustHire Auth, Student, Recruiter, and Admin endpoints backed by Neon Postgres (`DATABASE_URL` / `POSTGRES_URL`).
+- Required Vercel environment variables:
+  - `TRUSTHIRE_API_URL_PRODUCTION=https://trusthire-gamma.vercel.app`
+  - `CORS_ALLOWED_ORIGIN=https://trusthire-gamma.vercel.app`
+  - `JWT_SIGNING_KEY` (32+ byte secret)
+  - `DATABASE_URL` / `POSTGRES_URL` (provided by the Vercel Neon integration)
 
-### 2. Provision Production SQL Server Database
-`TrustHire.API`'s EF Core migration history starts from an existing schema baseline, so for a **brand-new** SQL Server database (such as Azure SQL Database):
-1. Create the empty database (e.g. `TrustHireDB`).
-2. Run `TrustHire.API/database/schema.sql` against that database (via Azure Query Editor, SSMS, or `sqlcmd`).
+## Optional: Standalone `TrustHire.API` (ASP.NET Core + SQL Server)
 
-### 3. Host `TrustHire.API` (Render / Railway / Azure)
-Vercel does not host ASP.NET Core 11 or SQL Server. Deploy `TrustHire.API/Dockerfile` (root directory `TrustHire.API`) using:
-- **Render** (connect `aishwarya880/TrustHire` using `render.yaml`), or
-- **Railway** / **Azure Container Apps** / **Azure App Service**.
-
-Set these required environment variables (see `TrustHire.API/.env.example`):
-- `ASPNETCORE_ENVIRONMENT=Production`
-- `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`
-- `AllowedHosts=<your-api-hostname>` (e.g. `trusthire-api.onrender.com`)
-- `Cors__AllowedOrigin=https://trusthire-gamma.vercel.app`
-- `ConnectionStrings__DefaultConnection=<production-sql-server-connection-string>`
-- `Jwt__Issuer=TrustHire.API`
-- `Jwt__Audience=TrustHire.Client`
-- `Jwt__TokenLifetimeMinutes=60`
-- `Jwt__SigningKey=<random-secret-at-least-32-bytes>`
+If you prefer hosting the C# backend separately (Azure Container Apps / App Service, Render via `render.yaml`, or Railway):
+1. Initialize an empty SQL Server database with `TrustHire.API/database/schema.sql`.
+2. Deploy `TrustHire.API/Dockerfile` with the variables in `TrustHire.API/.env.example`.
+3. Update `TRUSTHIRE_API_URL_PRODUCTION` in Vercel to point to your standalone API origin and redeploy.

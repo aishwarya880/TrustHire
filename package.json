@@ -1,0 +1,11 @@
+{
+  "name": "trusthire",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-client.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
