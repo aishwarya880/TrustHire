@@ -256,6 +256,7 @@ h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -1.5px; }
 .auth-aside-content p { max-width: 390px; color: #747269; font-size: 14px; line-height: 1.8; }
 .auth-visual-frame { margin-top: 24px; overflow: hidden; border-radius: 20px; border: 1px solid rgba(199, 175, 148, .38); background: #efeee5; box-shadow: var(--shadow-soft); }
 .auth-illustration { width: 100%; aspect-ratio: 4 / 3; display: block; object-fit: cover; }
+.auth-illustration-portrait { aspect-ratio: 1 / 1.05; max-height: 380px; object-position: center 12%; }
 .auth-aside-note { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; color: #686a54; font-size: 11px; }
 .auth-aside-note b { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; background: #e0e3d2; }
 .auth-main { display: grid; place-items: center; padding: 55px 28px; }
