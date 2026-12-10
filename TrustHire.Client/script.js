@@ -128,7 +128,7 @@
   const footerMarkup = `
     <div class="footer-top">
       <div class="footer-brand">
-        <a class="brand" href="#/" aria-label="TrustHire home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>trust<span class="brand-heavy">hire</span><i>.</i></span></a>
+        <a class="brand" href="#/" aria-label="TrustHire home"><span class="brand-mark" aria-hidden="true">th</span><span>trust<span class="brand-heavy">hire</span><i>.</i></span></a>
         <p>A more thoughtful way to find your next opportunity. Explore carefully, ask questions, and put your safety first.</p>
       </div>
       <div class="footer-links">
@@ -160,6 +160,9 @@
     activity: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
     layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16.5 9 5 9-5"/>',
     sparkle: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z"/>',
+    bolt: '<path d="M13 2 4.5 13.5H12l-1 8.5L19.5 10.5H12L13 2Z"/>',
+    users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 19h5a4.5 4.5 0 0 0-3.8-4.4"/>',
+    handshake: '<path d="m11 17 2 2a1.4 1.4 0 0 0 2-2l-1-1"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-4-4a3 3 0 0 0-4.2 0l-1.5 1.5a2.1 2.1 0 0 1-3-3L9 5.8a4 4 0 0 1 5.6 0L20 11"/><path d="m4 12 4.5 4.5"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
   };
@@ -1121,28 +1124,30 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-grid">
           <div class="hero-copy">
-            <span class="hero-pill"><b aria-hidden="true">${svgIcon("shield")}</b> Verified companies · ₹0 fee promise</span>
-            <h1 id="hero-title">Find opportunities.<br>Build your future.<br><em>Stay protected.</em></h1>
+            <span class="hero-pill"><b aria-hidden="true">${svgIcon("shield")}</b> Verified companies · 100% free platform</span>
+            <h1 id="hero-title">Find opportunities.<br>Build your future.<br><em class="brush-underline">Stay protected.<svg viewBox="0 0 280 14" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10C72 3.5 198 2.5 277 8.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></em></h1>
             <p>Discover genuine career opportunities with TrustHire. We help students connect with verified recruiters and make safer career decisions.</p>
             <form class="hero-search-bar" data-hero-search role="search">
               <label class="hero-search-field"><span class="sr-only">Search job title or company</span><span class="hero-search-icon" aria-hidden="true">${svgIcon("search")}</span><input type="search" name="q" value="${escapeHTML(state.studentJobsSearch)}" placeholder="Job title, company, or keyword"></label>
               <button class="button button-primary hero-search-btn" type="submit">Explore jobs <span aria-hidden="true">→</span></button>
             </form>
             <div class="hero-actions">
-              <a class="button button-secondary button-small" href="#/signup">Join TrustHire <span aria-hidden="true">→</span></a>
-              <div class="hero-note">
-                <div class="avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/hero-portrait.jpg" alt=""><span class="avatar-badge">${svgIcon("shield")}</span></div>
-                <span>Built for safer student hiring</span>
+              <a class="button button-secondary button-pill hero-join-btn" href="#/signup">Join TrustHire <span aria-hidden="true">→</span></a>
+              <div class="hero-note-pill">
+                <div class="avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/hero-portrait.jpg" alt=""><span class="avatar-badge">${svgIcon("check")}</span></div>
+                <span><em>Built for a safer student hiring</em></span>
               </div>
             </div>
           </div>
-          <div class="hero-art" role="img" aria-label="Smiling graduate holding a laptop surrounded by TrustHire verification signals">
+          <div class="hero-art" role="img" aria-label="Smiling Indian graduate holding a laptop surrounded by TrustHire verification signals">
             <div class="hero-blob" aria-hidden="true"></div>
+            <span class="hero-sparkle one" aria-hidden="true">✦</span>
+            <span class="hero-sparkle two" aria-hidden="true">✦</span>
             <div class="hero-visual-frame">
-              <img class="hero-illustration" src="assets/hero-portrait.jpg" alt="Smiling graduate holding a laptop in a bright modern workspace" width="460" height="460">
+              <img class="hero-illustration" src="assets/hero-portrait.jpg" alt="Smiling Indian graduate holding a laptop in a modern office workspace" width="460" height="460">
             </div>
             <div class="floating-card trusted">
-              <span class="floating-check" aria-hidden="true">${svgIcon("building")}</span>
+              <span class="floating-check" aria-hidden="true">${svgIcon("briefcase")}</span>
               <div><strong>Verified Companies</strong><small>Checked before approval</small>${miniAvatars}</div>
             </div>
             <div class="floating-card growth">
@@ -1155,18 +1160,13 @@
             </div>
           </div>
         </div>
-        <div class="hero-categories" aria-label="Popular categories">
-          <span class="categories-label">Popular paths</span>
-          <div class="categories-row">
-            ${categories.map(([label, query, tone, icon]) => `<button class="category-chip" type="button" data-hero-category="${escapeHTML(query)}"><span class="category-icon ${tone}" aria-hidden="true">${svgIcon(icon)}</span><span><strong>${label}</strong><small>Explore roles</small></span></button>`).join("")}
-          </div>
+        <div class="hero-trust-strip" aria-label="TrustHire guarantees">
+          <div class="trust-strip-item"><span class="trust-strip-icon">${svgIcon("shield")}</span><span><strong>100% Verified</strong><small>Companies</small></span></div>
+          <div class="trust-strip-item"><span class="trust-strip-icon">${svgIcon("users")}</span><span><strong>Student-First</strong><small>Approach</small></span></div>
+          <div class="trust-strip-item"><span class="trust-strip-icon">${svgIcon("bolt")}</span><span><strong>Safe &amp; Secure</strong><small>Platform</small></span></div>
+          <div class="trust-strip-item"><span class="trust-strip-icon">${svgIcon("handshake")}</span><span><strong>Career Growth</strong><small>Support</small></span></div>
         </div>
-      </section>
-      <section class="stats-strip" aria-label="TrustHire at a glance">
-        <div class="stat-item"><strong>01</strong><span>Check the company, not just the offer</span></div>
-        <div class="stat-item"><strong>02</strong><span>Know what to look out for</span></div>
-        <div class="stat-item"><strong>03</strong><span>Take your next step with care</span></div>
-        <div class="stat-item"><strong>₹0</strong><span>Never pay to apply for a job</span></div>
+        <svg class="hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44C340 8 710 66 1120 34C1280 21 1380 12 1440 16V70H0Z" fill="#a26c3b" opacity=".28"/><path d="M0 54C380 22 860 72 1440 28V70H0Z" fill="#8e5a2b" opacity=".92"/></svg>
       </section>
       <section class="section" id="how-it-works">
         <div class="section-heading"><span class="eyebrow">A clearer path forward</span><h2>Good opportunities.<br>Better informed choices.</h2><p>Job searching is a big step. TrustHire puts useful information and practical safety reminders along the way.</p></div>
@@ -1178,6 +1178,11 @@
       </section>
       <section class="section section-soft" id="opportunities">
         <div class="section-topline"><div><span class="eyebrow">A place to begin</span><h2>Explore career paths</h2></div><p>Approved listings are available to authenticated Students. Review the company status and fee disclosure on each opportunity.</p></div>
+        <div class="hero-categories" aria-label="Popular categories">
+          <div class="categories-row">
+            ${categories.map(([label, query, tone, icon]) => `<button class="category-chip" type="button" data-hero-category="${escapeHTML(query)}"><span class="category-icon ${tone}" aria-hidden="true">${svgIcon(icon)}</span><span><strong>${label}</strong><small>Explore roles</small></span></button>`).join("")}
+          </div>
+        </div>
         <div class="job-grid" id="student-featured-jobs"></div>
         <div style="text-align:center;margin-top:27px"><a class="button button-secondary" href="#/jobs">Explore all opportunities <span aria-hidden="true">→</span></a></div>
       </section>
