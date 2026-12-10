@@ -113,9 +113,13 @@ h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -1.5px; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
 .hero-note { display: flex; align-items: center; gap: 11px; color: #747269; font-size: 11px; }
 .avatar-stack, .mini-avatar-stack { display: flex; padding-left: 5px; }
-.avatar-stack img { width: 30px; height: 30px; margin-left: -6px; border: 2px solid var(--paper); border-radius: 50%; object-fit: cover; object-position: top; background: var(--almond); }
+.avatar-stack img, .avatar-badge { width: 30px; height: 30px; margin-left: -6px; border: 2px solid var(--paper); border-radius: 50%; object-fit: cover; object-position: center 18%; background: var(--almond); }
+.avatar-badge { display: grid; place-items: center; background: #e8eadc; color: var(--moss); }
+.avatar-badge .ui-icon { width: 14px; height: 14px; }
 .mini-avatar-stack { margin-top: 6px; padding-left: 4px; }
-.mini-avatar-stack img { width: 22px; height: 22px; margin-left: -5px; border: 2px solid var(--white); border-radius: 50%; object-fit: cover; object-position: top; background: var(--almond); }
+.mini-avatar-stack img, .mini-avatar-badge { width: 22px; height: 22px; margin-left: -5px; border: 2px solid var(--white); border-radius: 50%; object-fit: cover; object-position: center 18%; background: var(--almond); }
+.mini-avatar-badge { display: grid; place-items: center; background: #e8eadc; color: var(--moss); }
+.mini-avatar-badge .ui-icon { width: 11px; height: 11px; }
 .ui-icon { width: 16px; height: 16px; display: block; flex-shrink: 0; }
 .hero-art { position: relative; min-height: 430px; display: grid; place-items: center; }
 .hero-blob { position: absolute; width: min(390px, 88%); aspect-ratio: 1; border-radius: 44% 56% 52% 48% / 48% 44% 56% 52%; background: linear-gradient(155deg, #dce1cb, #e9dfd1 65%, #d6c3ac); }

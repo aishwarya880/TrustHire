@@ -1108,7 +1108,7 @@
   }
 
   function landingPage() {
-    const miniAvatars = `<span class="mini-avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/avatar-2.jpg" alt=""><img src="assets/avatar-3.jpg" alt=""></span>`;
+    const miniAvatars = `<span class="mini-avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/hero-portrait.jpg" alt=""><span class="mini-avatar-badge">${svgIcon("check")}</span></span>`;
     const categories = [
       ["Technology", "engineering", "cat-blue", "layers"],
       ["Design", "design", "cat-sand", "sparkle"],
@@ -1131,7 +1131,7 @@
             <div class="hero-actions">
               <a class="button button-secondary button-small" href="#/signup">Join TrustHire <span aria-hidden="true">→</span></a>
               <div class="hero-note">
-                <div class="avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/avatar-2.jpg" alt=""><img src="assets/avatar-3.jpg" alt=""></div>
+                <div class="avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/hero-portrait.jpg" alt=""><span class="avatar-badge">${svgIcon("shield")}</span></div>
                 <span>Built for safer student hiring</span>
               </div>
             </div>
@@ -1184,7 +1184,7 @@
       <section class="section" id="safety">
         <div class="trust-panel">
           <div class="trust-visual">
-            <img class="trust-illustration" src="assets/trust-team.jpg" alt="Graduates reviewing verified job opportunities together on a laptop" width="460" height="460" loading="lazy">
+            <img class="trust-illustration" src="assets/safety-shield.jpg" alt="TrustHire verification shield and job offer inspection" width="460" height="460" loading="lazy">
             <span class="trust-chip one"><b>${svgIcon("shield")}</b> Verification is a signal</span>
             <span class="trust-chip two"><b>${svgIcon("alert")}</b> Pause at fee requests</span>
           </div>
@@ -1197,7 +1197,7 @@
       <section class="section section-soft" id="about">
         <div class="section-heading"><span class="eyebrow">Made for the next generation</span><h2>A little more confidence<br>for the road ahead.</h2><p>Students deserve a job search that respects their time, ambition, and safety. These are the principles guiding TrustHire.</p></div>
         <div class="quote-grid">
-          <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Good opportunities should be easier to evaluate, and job seekers should never feel rushed into a decision.”</blockquote><div class="quote-person"><img class="quote-avatar-img" src="assets/avatar-2.jpg" alt="" loading="lazy"><span><strong>Student-first by design</strong><small>A principle behind TrustHire</small></span></div></article>
+          <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Good opportunities should be easier to evaluate, and job seekers should never feel rushed into a decision.”</blockquote><div class="quote-person"><img class="quote-avatar-img" src="assets/hero-portrait.jpg" alt="" loading="lazy"><span><strong>Student-first by design</strong><small>A principle behind TrustHire</small></span></div></article>
           <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Trust signals should help people ask better questions—not replace their own judgment.”</blockquote><div class="quote-person"><img class="quote-avatar-img" src="assets/avatar-1.jpg" alt="" loading="lazy"><span><strong>Built around transparency</strong><small>A TrustHire commitment</small></span></div></article>
         </div>
       </section>
@@ -1218,7 +1218,7 @@
   function authPage(mode) {
     const signup = mode === "signup";
     return `<section class="auth-shell" aria-label="${signup ? "Create your account" : "Log in"}">
-      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p><div class="auth-visual-frame"><img class="auth-illustration" src="assets/auth-student.jpg" alt="Smiling student working at a sunlit desk with a laptop" loading="lazy"></div></div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
+      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p><div class="auth-visual-frame"><img class="auth-illustration" src="assets/auth-journey.jpg" alt="" loading="lazy"></div></div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
       <div class="auth-main"><div class="auth-form-wrap">
         <span class="eyebrow">${signup ? "Join TrustHire" : "Your account"}</span>
         <h2>${signup ? "Create your account" : "Welcome back"}</h2>
@@ -2612,7 +2612,7 @@
   }
 
   function renderNotFound() {
-    main.innerHTML = `<section class="not-found"><div><img class="empty-illustration" src="assets/auth-student.jpg" alt="" loading="lazy"><span class="eyebrow">That page wandered off</span><h1>We can’t find that page.</h1><p>The link may have changed, but there are good places to go from here.</p><a class="button button-primary" href="#/">Back to TrustHire</a></div></section>`;
+    main.innerHTML = `<section class="not-found"><div><img class="empty-illustration" src="assets/auth-journey.jpg" alt="" loading="lazy"><span class="eyebrow">That page wandered off</span><h1>We can’t find that page.</h1><p>The link may have changed, but there are good places to go from here.</p><a class="button button-primary" href="#/">Back to TrustHire</a></div></section>`;
     footer.innerHTML = footerMarkup;
   }
 
