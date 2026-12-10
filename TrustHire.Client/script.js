@@ -130,10 +130,12 @@
     activeDashboardTab: "overview"
   };
 
+  const BRAND_BARS_SVG = `<svg viewBox="0 0 32 32" fill="none"><rect x="7" y="14" width="4" height="10" rx="2" fill="currentColor"/><rect x="14" y="8" width="4" height="16" rx="2" fill="currentColor"/><rect x="21" y="12" width="4" height="12" rx="2" fill="currentColor"/></svg>`;
+
   const footerMarkup = `
     <div class="footer-top">
       <div class="footer-brand">
-        <a class="brand" href="#/" aria-label="TrustHire home"><span class="brand-mark" aria-hidden="true">th</span><span>trust<span class="brand-heavy">hire</span><i>.</i></span></a>
+        <a class="brand" href="#/" aria-label="TrustHire home"><span class="brand-mark" aria-hidden="true">${BRAND_BARS_SVG}</span><span>trust<span class="brand-heavy">hire</span><i>.</i></span></a>
         <p>A more thoughtful way to find your next opportunity. Explore carefully, ask questions, and put your safety first.</p>
       </div>
       <div class="footer-links">
@@ -1258,7 +1260,7 @@
   function authPage(mode) {
     const signup = mode === "signup";
     return `<section class="auth-shell" aria-label="${signup ? "Create your account" : "Log in"}">
-      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p>${signup ? `<div class="auth-visual-frame auth-brand-frame" role="img" aria-label="TrustHire white logo on #806044 brown background"><div class="auth-brand-showcase"><span class="auth-brand-emblem" aria-hidden="true">th</span><span class="auth-brand-wordmark">trust<strong>hire</strong><i>.</i></span></div></div>` : `<div class="auth-visual-frame"><img class="auth-illustration auth-illustration-portrait" src="assets/login-team.jpg" alt="Presenter sharing company growth metrics with a team" loading="lazy"></div>`}</div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
+      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p>${signup ? `<div class="auth-visual-frame auth-brand-frame" role="img" aria-label="TrustHire white logo on #806044 brown background"><div class="auth-brand-showcase"><span class="auth-brand-emblem" aria-hidden="true">${BRAND_BARS_SVG}</span><span class="auth-brand-wordmark">trust<strong>hire</strong><i>.</i></span></div></div>` : `<div class="auth-visual-frame"><img class="auth-illustration auth-illustration-portrait" src="assets/login-team.jpg" alt="Presenter sharing company growth metrics with a team" loading="lazy"></div>`}</div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
       <div class="auth-main"><div class="auth-form-wrap">
         <span class="eyebrow">${signup ? "Join TrustHire" : "Your account"}</span>
         <h2>${signup ? "Create your account" : "Welcome back"}</h2>
@@ -1469,7 +1471,7 @@
 
     return `<div class="dashboard-shell">
       <aside class="dashboard-sidebar" aria-label="${roleName} dashboard navigation">
-        <div class="dash-user"><span class="dash-avatar">${role === "admin" ? "TH" : role === "student" ? "ST" : "RC"}</span><span><strong>${escapeHTML(state.authUser.fullName)}</strong><small>${escapeHTML(state.authUser.email)}</small></span></div>
+        <div class="dash-user"><span class="dash-avatar">${role === "admin" ? `<span class="brand-mark" aria-hidden="true">${BRAND_BARS_SVG}</span>` : role === "student" ? "ST" : "RC"}</span><span><strong>${escapeHTML(state.authUser.fullName)}</strong><small>${escapeHTML(state.authUser.email)}</small></span></div>
         <span class="sidebar-label">Workspace</span><nav class="sidebar-nav" aria-label="Dashboard sections">${navItems.map(([key, label, icon]) => dashboardNavLink(role, key, label, icon)).join("")}</nav>
         <span class="sidebar-label">Explore</span><nav class="sidebar-nav"><a href="#/jobs"><span class="nav-icon" aria-hidden="true">${svgIcon("search")}</span>Explore jobs</a><a href="#/"><span class="nav-icon" aria-hidden="true">${svgIcon("arrowUpRight")}</span>Back to home</a></nav>
         <div class="sidebar-bottom"><a class="text-link" href="#/" data-logout>Log out →</a></div>

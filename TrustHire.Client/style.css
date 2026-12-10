@@ -52,7 +52,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; color: var(--earth); font: 700 22px "Manrope", sans-serif; letter-spacing: -1.2px; }
 .brand-heavy { color: var(--ink); font-weight: 800; }
 .brand i { color: var(--moss); font-style: normal; }
-.brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(145deg, #9c6a3c, #7d4e24); color: #fffaf2; font: 800 14px "Manrope", sans-serif; letter-spacing: -.6px; box-shadow: 0 4px 12px rgba(125, 78, 36, .2); }
+.brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(145deg, #9c6a3c, #7d4e24); color: #e8ddd0; font: 800 14px "Manrope", sans-serif; letter-spacing: -.6px; box-shadow: 0 4px 12px rgba(125, 78, 36, .2); }
+.brand-mark svg, .auth-brand-emblem svg { width: 100%; height: 100%; display: block; }
 .button-pill { border-radius: 999px; }
 .primary-nav, .header-actions { display: flex; align-items: center; }
 .primary-nav { gap: clamp(18px, 2.5vw, 38px); margin-left: auto; margin-right: auto; }
@@ -259,7 +260,7 @@ h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -1.5px; }
 .auth-illustration-portrait { aspect-ratio: 1 / 1.05; max-height: 380px; object-position: center 12%; }
 .auth-brand-frame { display: grid; place-items: center; aspect-ratio: 1 / 1.05; max-height: 380px; width: 100%; border-color: rgba(128, 96, 68, .25); background: #806044; }
 .auth-brand-showcase { display: inline-flex; align-items: center; gap: 15px; padding: 24px; color: #ffffff; }
-.auth-brand-emblem { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px; background: #ffffff; color: #806044; font: 800 24px "Manrope", sans-serif; letter-spacing: -1px; box-shadow: 0 10px 28px rgba(0, 0, 0, .14); }
+.auth-brand-emblem { width: 54px; height: 54px; display: grid; place-items: center; padding: 3px; border-radius: 16px; border: 2px solid rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .14); color: #ffffff; box-shadow: 0 10px 28px rgba(0, 0, 0, .14); }
 .auth-brand-wordmark { color: #ffffff; font: 700 38px "Manrope", sans-serif; letter-spacing: -1.8px; line-height: 1; }
 .auth-brand-wordmark strong { font-weight: 800; color: #ffffff; }
 .auth-brand-wordmark i { font-style: normal; color: #ffffff; }
