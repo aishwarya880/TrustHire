@@ -44,12 +44,10 @@ if (-not $tunnelUrl) {
 }
 
 Write-Host "3. Tunnel live at: $tunnelUrl"
-Write-Host "4. Updating Vercel TRUSTHIRE_API_URL_PRODUCTION and deploying ..."
+Write-Host "4. Deploying Vercel frontend with tunnel URL ($tunnelUrl) ..."
 Push-Location $ProjectRoot
 try {
-  npx.cmd --yes vercel env rm TRUSTHIRE_API_URL_PRODUCTION production --yes 2>$null | Out-Null
-  $tunnelUrl | npx.cmd --yes vercel env add TRUSTHIRE_API_URL_PRODUCTION production
-  npx.cmd --yes vercel deploy --prod --yes
+  npx.cmd --yes vercel deploy --prod --build-env "TRUSTHIRE_API_URL_PRODUCTION=$tunnelUrl" --yes
 } finally {
   Pop-Location
 }
