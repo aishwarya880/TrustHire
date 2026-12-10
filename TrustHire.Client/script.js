@@ -1029,7 +1029,7 @@
   }
 
   function studentResourcesForRoute(path, tab) {
-    if (path === "/") return ["jobs", "bookmarks"];
+    if (path === "/") return [];
     if (path === "/jobs") return ["jobs", "bookmarks", "applications"];
     if (path === "/dashboard/student/overview") {
       return ["profile", "jobs", "bookmarks", "applications", "analyses", "reports"];
@@ -1107,7 +1107,6 @@
 
     if (path === "/") {
       main.innerHTML = landingPage();
-      renderStudentFeaturedJobs();
       footer.className = "site-footer";
       footer.innerHTML = footerMarkup;
     } else if (path === "/login" || path === "/signup") {
@@ -1221,8 +1220,6 @@
             ${categories.map(([label, query, tone, icon]) => `<button class="category-chip" type="button" data-hero-category="${escapeHTML(query)}"><span class="category-icon ${tone}" aria-hidden="true">${svgIcon(icon)}</span><span><strong>${label}</strong><small>Explore roles</small></span></button>`).join("")}
           </div>
         </div>
-        <div class="job-grid" id="student-featured-jobs"></div>
-        <div style="text-align:center;margin-top:27px"><a class="button button-secondary" href="#/jobs">Explore all opportunities <span aria-hidden="true">→</span></a></div>
       </section>
       <section class="section" id="safety">
         <div class="trust-panel">
@@ -1410,40 +1407,6 @@
       ${job.hasRegistrationFee ? `<p class="job-warning" role="note"><strong>Warning: This job requires a registration fee. Exercise caution before proceeding.</strong></p>` : ""}
       <div class="job-result-bottom"><span class="filter-count">${job.createdAt ? `Posted ${escapeHTML(formatStudentDate(job.createdAt))}` : "Approved opportunity"}</span><div><button class="button button-quiet button-small" type="button" data-student-analyze-job="${jobId}">Check risk</button><button class="button button-quiet button-small" type="button" data-student-report-job="${jobId}">Report</button><button class="button button-secondary button-small" type="button" data-student-job-details="${jobId}">View details</button>${showApply ? studentApplyButton(jobId) : ""}</div></div>
     </article>`;
-  }
-
-  function studentFeaturedCard(job) {
-    const company = job.companyName || "Company information unavailable";
-    const title = job.jobTitle || "Untitled position";
-    const letter = company === "Company information unavailable" ? title.slice(0, 1) : company.slice(0, 1);
-    return `<article class="job-card" data-student-job="${job.jobId}">
-      <div class="job-card-head">${iconMark(letter)}${studentBookmarkButton(job.jobId)}</div>
-      <h3>${escapeHTML(title)}</h3><p class="company-name">${escapeHTML(company)}${job.domain ? ` · ${escapeHTML(job.domain)}` : ""}</p>
-      <div class="job-meta"><span>Job #${escapeHTML(job.jobId)}</span>${job.location ? `<span>${escapeHTML(job.location)}</span>` : ""}${job.experienceLevel ? `<span>${escapeHTML(job.experienceLevel)}</span>` : ""}</div>
-      ${renderJobTagRow("Tech", job.technologies, "tech")}
-      <div class="job-card-foot"><div><strong>${studentSalaryLabel(job.salary)}</strong><br>${studentVerificationLabel(job)}</div><button class="button button-link button-small" type="button" data-student-job-details="${job.jobId}">View details →</button></div>
-      ${job.hasRegistrationFee ? `<p class="job-warning" role="note">Warning: This job requires a registration fee. Exercise caution before proceeding.</p>` : ""}
-    </article>`;
-  }
-
-  function renderStudentFeaturedJobs() {
-    const container = document.querySelector("#student-featured-jobs");
-    if (!container) return;
-    if (state.authUser?.role !== "Student") {
-      container.innerHTML = `<div class="empty-state empty-state-illustrated" style="grid-column:1/-1"><img class="empty-illustration" src="assets/workspace-empty.jpg" alt="" loading="lazy"><strong>Student sign-in required</strong>Sign in with a Student account to explore approved job listings.<br><a class="button button-secondary button-small" href="#/login" style="margin-top:14px">Log in</a></div>`;
-      return;
-    }
-
-    const resource = state.studentData.jobs;
-    if (resource.status === "loading" || resource.status === "idle") {
-      container.innerHTML = `<div class="empty-state" role="status" style="grid-column:1/-1"><strong>Loading approved opportunities…</strong></div>`;
-    } else if (resource.status === "error") {
-      container.innerHTML = `<div style="grid-column:1/-1">${studentResourceMessage("jobs", "approved opportunities")}</div>`;
-    } else if (!resource.data.length) {
-      container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><strong>No approved listings are available right now.</strong>Please check again later.</div>`;
-    } else {
-      container.innerHTML = resource.data.slice(0, 3).map(studentFeaturedCard).join("");
-    }
   }
 
   function renderStudentJobs() {
