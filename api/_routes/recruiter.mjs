@@ -1,5 +1,6 @@
 import { getPool, toIso, toNullableNumber } from "../_lib/db.mjs";
 import {
+  isValidEmail,
   isValidHttpUrl,
   parsePositiveInt,
   readJsonBody,
@@ -26,6 +27,11 @@ function toRecruiterJob(row) {
     companyName: row.company_name ?? "",
     jobTitle: row.job_title,
     description: row.description,
+    domain: row.domain ?? null,
+    technologies: row.technologies ?? null,
+    skills: row.skills ?? null,
+    location: row.location ?? null,
+    experienceLevel: row.experience_level ?? null,
     recruiterEmail: row.recruiter_email ?? null,
     applicationUrl: row.application_url ?? null,
     salary: toNullableNumber(row.salary),
@@ -70,11 +76,24 @@ function validateCompanyPayload(body) {
   return { valid: Object.keys(errors).length === 0, errors, companyName, officialDomain, websiteUrl };
 }
 
-function validateJobPayload(body) {
+function cleanOptionalText(value, maxLength) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, maxLength) : null;
+}
+
+function validateJobPayload(body, fallbackEmail) {
   const errors = {};
   const companyId = Number(body?.companyId);
   const jobTitle = typeof body?.jobTitle === "string" ? body.jobTitle.trim() : "";
   const description = typeof body?.description === "string" ? body.description.trim() : "";
+  const domain = cleanOptionalText(body?.domain, 100);
+  const technologies = cleanOptionalText(body?.technologies, 300);
+  const skills = cleanOptionalText(body?.skills, 400);
+  const location = cleanOptionalText(body?.location, 150);
+  const experienceLevel = cleanOptionalText(body?.experienceLevel, 120);
+  const rawEmail = typeof body?.recruiterEmail === "string" ? body.recruiterEmail.trim() : "";
+  const recruiterEmail = rawEmail || fallbackEmail;
   const applicationUrl =
     typeof body?.applicationUrl === "string" && body.applicationUrl.trim()
       ? body.applicationUrl.trim()
@@ -92,6 +111,9 @@ function validateJobPayload(body) {
   if (!description) {
     errors.description = ["Job description is required."];
   }
+  if (rawEmail && !isValidEmail(rawEmail)) {
+    errors.recruiterEmail = ["Enter a valid recruiter email address."];
+  }
   if (applicationUrl && (applicationUrl.length > 2048 || !isValidHttpUrl(applicationUrl))) {
     errors.applicationUrl = ["Enter a valid HTTP or HTTPS application URL."];
   }
@@ -105,6 +127,12 @@ function validateJobPayload(body) {
     companyId,
     jobTitle,
     description,
+    domain,
+    technologies,
+    skills,
+    location,
+    experienceLevel,
+    recruiterEmail,
     applicationUrl,
     salary,
     hasRegistrationFee
@@ -301,7 +329,7 @@ export async function routeRecruiter(req, res, segments, user) {
         } catch {
           return sendMessage(res, 400, "Invalid JSON request body.");
         }
-        const parsed = validateJobPayload(body);
+        const parsed = validateJobPayload(body, user.email);
         if (!parsed.valid) return sendValidationError(res, parsed.errors);
 
         const { rows: companyRows } = await pool.query(
@@ -315,16 +343,22 @@ export async function routeRecruiter(req, res, segments, user) {
         const { rows } = await pool.query(
           `INSERT INTO job_listings (
              user_id, recruiter_user_id, company_id, job_title, description,
+             domain, technologies, skills, location, experience_level,
              recruiter_email, application_url, salary, has_registration_fee, job_status
            )
-           VALUES (NULL, $1, $2, $3, $4, $5, $6, $7, $8, 'Pending')
+           VALUES (NULL, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'Pending')
            RETURNING *`,
           [
             user.userId,
             parsed.companyId,
             parsed.jobTitle,
             parsed.description,
-            user.email,
+            parsed.domain,
+            parsed.technologies,
+            parsed.skills,
+            parsed.location,
+            parsed.experienceLevel,
+            parsed.recruiterEmail,
             parsed.applicationUrl,
             parsed.salary,
             parsed.hasRegistrationFee
@@ -356,7 +390,7 @@ export async function routeRecruiter(req, res, segments, user) {
         } catch {
           return sendMessage(res, 400, "Invalid JSON request body.");
         }
-        const parsed = validateJobPayload(body);
+        const parsed = validateJobPayload(body, user.email);
         if (!parsed.valid) return sendValidationError(res, parsed.errors);
 
         const { rows: existing } = await pool.query(
@@ -383,7 +417,12 @@ export async function routeRecruiter(req, res, segments, user) {
           current.company_id !== parsed.companyId ||
           current.job_title !== parsed.jobTitle ||
           current.description !== parsed.description ||
-          (current.recruiter_email ?? null) !== user.email ||
+          (current.domain ?? null) !== parsed.domain ||
+          (current.technologies ?? null) !== parsed.technologies ||
+          (current.skills ?? null) !== parsed.skills ||
+          (current.location ?? null) !== parsed.location ||
+          (current.experience_level ?? null) !== parsed.experienceLevel ||
+          (current.recruiter_email ?? null) !== parsed.recruiterEmail ||
           (current.application_url ?? null) !== parsed.applicationUrl ||
           toNullableNumber(current.salary) !== parsed.salary ||
           Boolean(current.has_registration_fee) !== parsed.hasRegistrationFee;
@@ -392,15 +431,22 @@ export async function routeRecruiter(req, res, segments, user) {
 
         const { rows: updated } = await pool.query(
           `UPDATE job_listings
-           SET company_id = $1, job_title = $2, description = $3, recruiter_email = $4,
-               application_url = $5, salary = $6, has_registration_fee = $7, job_status = 'Pending'
-           WHERE job_id = $8 AND recruiter_user_id = $9
+           SET company_id = $1, job_title = $2, description = $3, domain = $4,
+               technologies = $5, skills = $6, location = $7, experience_level = $8,
+               recruiter_email = $9, application_url = $10, salary = $11,
+               has_registration_fee = $12, job_status = 'Pending'
+           WHERE job_id = $13 AND recruiter_user_id = $14
            RETURNING *`,
           [
             parsed.companyId,
             parsed.jobTitle,
             parsed.description,
-            user.email,
+            parsed.domain,
+            parsed.technologies,
+            parsed.skills,
+            parsed.location,
+            parsed.experienceLevel,
+            parsed.recruiterEmail,
             parsed.applicationUrl,
             parsed.salary,
             parsed.hasRegistrationFee,

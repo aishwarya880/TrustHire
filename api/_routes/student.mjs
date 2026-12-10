@@ -16,6 +16,11 @@ function toStudentJob(row) {
     companyVerificationStatus: row.verification_status ?? null,
     jobTitle: row.job_title,
     description: row.description,
+    domain: row.domain ?? null,
+    technologies: row.technologies ?? null,
+    skills: row.skills ?? null,
+    location: row.location ?? null,
+    experienceLevel: row.experience_level ?? null,
     recruiterEmail: row.recruiter_email ?? null,
     applicationUrl: row.application_url ?? null,
     salary: toNullableNumber(row.salary),
@@ -27,7 +32,8 @@ function toStudentJob(row) {
 
 const JOB_SELECT = `
   SELECT j.job_id, j.company_id, c.company_name, c.verification_status,
-         j.job_title, j.description, j.recruiter_email, j.application_url,
+         j.job_title, j.description, j.domain, j.technologies, j.skills,
+         j.location, j.experience_level, j.recruiter_email, j.application_url,
          j.salary, j.has_registration_fee, j.created_at, j.job_status
   FROM job_listings j
   LEFT JOIN companies c ON c.company_id = j.company_id
@@ -102,7 +108,8 @@ export async function routeStudent(req, res, segments, user) {
     if (req.method === "GET" && segments.length === 1) {
       const { rows } = await pool.query(
         `SELECT b.saved_at, j.job_id, j.company_id, c.company_name, c.verification_status,
-                j.job_title, j.description, j.recruiter_email, j.application_url,
+                j.job_title, j.description, j.domain, j.technologies, j.skills,
+                j.location, j.experience_level, j.recruiter_email, j.application_url,
                 j.salary, j.has_registration_fee, j.created_at, j.job_status
          FROM bookmarks b
          JOIN job_listings j ON j.job_id = b.job_id
@@ -157,7 +164,8 @@ export async function routeStudent(req, res, segments, user) {
       const { rows } = await pool.query(
         `SELECT a.application_id, a.applied_at, a.status,
                 j.job_id, j.company_id, c.company_name, c.verification_status,
-                j.job_title, j.description, j.recruiter_email, j.application_url,
+                j.job_title, j.description, j.domain, j.technologies, j.skills,
+                j.location, j.experience_level, j.recruiter_email, j.application_url,
                 j.salary, j.has_registration_fee, j.created_at, j.job_status
          FROM applications a
          JOIN job_listings j ON j.job_id = a.job_id

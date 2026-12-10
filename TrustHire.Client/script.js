@@ -1272,9 +1272,40 @@
     if (salary === null || salary === undefined) return "Salary not listed";
     const amount = Number(salary);
     const value = Number.isFinite(amount)
-      ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(amount)
+      ? new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(amount)
       : String(salary);
-    return `Salary: ${escapeHTML(value)}`;
+    return `Salary: ₹${escapeHTML(value)} / mo`;
+  }
+
+  function truncateJobText(text, maxLen = 155) {
+    const clean = String(text || "").trim();
+    if (clean.length <= maxLen) return clean;
+    return `${clean.slice(0, maxLen - 1).trimEnd()}…`;
+  }
+
+  function renderJobTagRow(label, raw, tone = "") {
+    if (!raw) return "";
+    const items = String(raw).split(",").map((s) => s.trim()).filter(Boolean);
+    if (!items.length) return "";
+    const cls = tone ? ` ${tone}` : "";
+    return `<div class="job-tag-row"><span class="job-tag-label">${escapeHTML(label)}:</span>${items.map((item) => `<span class="job-tag${cls}">${escapeHTML(item)}</span>`).join("")}</div>`;
+  }
+
+  function jobSearchBlob(job) {
+    return [
+      `#${job.jobId}`,
+      job.jobId,
+      job.jobTitle,
+      job.companyName || "",
+      job.domain || "",
+      job.technologies || "",
+      job.skills || "",
+      job.location || "",
+      job.experienceLevel || "",
+      job.recruiterEmail || "",
+      job.description || "",
+      job.salary ?? ""
+    ].join(" ").toLowerCase();
   }
 
   function studentVerificationLabel(job) {
@@ -1322,10 +1353,22 @@
     const company = job.companyName || "Company information unavailable";
     const letter = company === "Company information unavailable" ? title.slice(0, 1) : company.slice(0, 1);
     const showApply = options.showApply !== false;
+    const metaParts = [
+      `<span>Job ID: #${escapeHTML(jobId)}</span>`,
+      job.domain ? `<span>${escapeHTML(job.domain)}</span>` : "",
+      job.location ? `<span>${escapeHTML(job.location)}</span>` : "",
+      job.experienceLevel ? `<span>${escapeHTML(job.experienceLevel)}</span>` : "",
+      `<span>${studentSalaryLabel(job.salary)}</span>`,
+      `<span>${escapeHTML(job.jobStatus)}</span>`
+    ].filter(Boolean).join("");
     return `<article class="job-result" data-student-job="${jobId}">
       <div class="job-result-top"><div class="job-result-title">${iconMark(letter)}<div><h2>${escapeHTML(title)}</h2><p>${escapeHTML(company)}</p></div></div>${studentBookmarkButton(jobId)}</div>
-      <div class="job-meta"><span>${studentSalaryLabel(job.salary)}</span><span>Job status: ${escapeHTML(job.jobStatus)}</span></div>
+      <div class="job-meta">${metaParts}</div>
       ${studentVerificationLabel(job)}
+      ${job.description ? `<p class="job-summary-snippet">${escapeHTML(truncateJobText(job.description, 170))}</p>` : ""}
+      ${renderJobTagRow("Tech", job.technologies, "tech")}
+      ${renderJobTagRow("Skills", job.skills, "skill")}
+      ${job.recruiterEmail ? `<p class="job-recruiter-line">Recruiter email: <strong>${escapeHTML(job.recruiterEmail)}</strong></p>` : ""}
       ${job.hasRegistrationFee ? `<p class="job-warning" role="note"><strong>Warning: This job requires a registration fee. Exercise caution before proceeding.</strong></p>` : ""}
       <div class="job-result-bottom"><span class="filter-count">${job.createdAt ? `Posted ${escapeHTML(formatStudentDate(job.createdAt))}` : "Approved opportunity"}</span><div><button class="button button-secondary button-small" type="button" data-student-job-details="${jobId}">View details</button>${showApply ? studentApplyButton(jobId) : ""}</div></div>
     </article>`;
@@ -1337,7 +1380,9 @@
     const letter = company === "Company information unavailable" ? title.slice(0, 1) : company.slice(0, 1);
     return `<article class="job-card" data-student-job="${job.jobId}">
       <div class="job-card-head">${iconMark(letter)}${studentBookmarkButton(job.jobId)}</div>
-      <h3>${escapeHTML(title)}</h3><p class="company-name">${escapeHTML(company)}</p>
+      <h3>${escapeHTML(title)}</h3><p class="company-name">${escapeHTML(company)}${job.domain ? ` · ${escapeHTML(job.domain)}` : ""}</p>
+      <div class="job-meta"><span>Job #${escapeHTML(job.jobId)}</span>${job.location ? `<span>${escapeHTML(job.location)}</span>` : ""}${job.experienceLevel ? `<span>${escapeHTML(job.experienceLevel)}</span>` : ""}</div>
+      ${renderJobTagRow("Tech", job.technologies, "tech")}
       <div class="job-card-foot"><div><strong>${studentSalaryLabel(job.salary)}</strong><br>${studentVerificationLabel(job)}</div><button class="button button-link button-small" type="button" data-student-job-details="${job.jobId}">View details →</button></div>
       ${job.hasRegistrationFee ? `<p class="job-warning" role="note">Warning: This job requires a registration fee. Exercise caution before proceeding.</p>` : ""}
     </article>`;
@@ -1389,10 +1434,7 @@
     }
 
     const query = state.studentJobsSearch.trim().toLowerCase();
-    const matched = resource.data.filter((job) =>
-      `${job.jobTitle} ${job.companyName || ""} ${job.description} ${job.salary ?? ""}`
-        .toLowerCase()
-        .includes(query));
+    const matched = resource.data.filter((job) => jobSearchBlob(job).includes(query));
     count.textContent = `${matched.length} approved ${matched.length === 1 ? "listing" : "listings"}`;
     results.innerHTML = matched.length
       ? matched.map((job) => studentJobCard(job)).join("")
@@ -1686,13 +1728,25 @@
   }
 
   function studentJobDetailsMarkup(job) {
-    return `<span class="eyebrow">Approved opportunity</span>
+    const tile = (label, value) => `<div class="info-tile"><span>${label}</span><strong>${value}</strong></div>`;
+    return `<span class="eyebrow">Approved opportunity · Job #${escapeHTML(job.jobId)}</span>
       <h2 id="student-job-modal-title">${escapeHTML(job.jobTitle)}</h2>
-      <p>${escapeHTML(job.companyName || "Company information unavailable")}</p>
-      <div class="job-meta"><span>${studentSalaryLabel(job.salary)}</span><span>Job status: ${escapeHTML(job.jobStatus)}</span></div>
+      <p>${escapeHTML(job.companyName || "Company information unavailable")}${job.domain ? ` · ${escapeHTML(job.domain)}` : ""}</p>
       ${studentVerificationLabel(job)}
       ${job.hasRegistrationFee ? `<div class="modal-warning"><strong>Warning: This job requires a registration fee. Exercise caution before proceeding.</strong> Verify the opportunity independently before proceeding.</div>` : ""}
-      <div style="margin-top:22px"><h3 style="font-size:14px;letter-spacing:-.3px">About this role</h3><p>${escapeHTML(job.description)}</p></div>
+      <div class="profile-grid" style="margin-top:16px">
+        ${tile("Job ID", `#${escapeHTML(job.jobId)}`)}
+        ${tile("Domain", escapeHTML(job.domain || "General"))}
+        ${tile("Location", escapeHTML(job.location || "Flexible"))}
+        ${tile("Experience / Fresher", escapeHTML(job.experienceLevel || "Not specified"))}
+        ${tile("Salary", job.salary === null || job.salary === undefined ? "Not listed" : `₹${escapeHTML(new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(job.salary)))} / mo`)}
+        ${tile("Recruiter email", escapeHTML(job.recruiterEmail || "Not provided"))}
+        ${tile("Job status", escapeHTML(job.jobStatus))}
+        ${tile("Application link", isHttpUrl(job.applicationUrl) ? `<a href="${escapeHTML(job.applicationUrl)}" target="_blank" rel="noopener noreferrer">Open career link</a>` : escapeHTML(job.applicationUrl || "Apply via TrustHire"))}
+      </div>
+      ${renderJobTagRow("Technologies", job.technologies, "tech")}
+      ${renderJobTagRow("Skills", job.skills, "skill")}
+      <div class="job-detail-section"><h3>About this role</h3><p>${escapeHTML(job.description)}</p></div>
       <div id="student-job-action-status">${state.studentData.applications.status === "error" ? `<div class="preview-banner" role="alert"><span>ⓘ</span><span>${escapeHTML(state.studentData.applications.error)} <button class="button button-secondary button-small" type="button" data-student-retry="applications">Retry applications</button></span></div>` : ""}</div>
       <div style="display:flex;gap:9px;margin-top:20px;flex-wrap:wrap">${studentBookmarkButton(job.jobId)}${studentApplyButton(job.jobId)}</div>`;
   }
@@ -1779,8 +1833,15 @@
     const companyStatus = recruiterCompanyStatusForJob(job);
     const withdrawn = job.jobStatus.toLowerCase() === "withdrawn";
     const actionError = state.recruiterActionErrors.get(`withdraw:${job.jobId}`);
+    const detailsLine = [
+      `Job #${job.jobId}`,
+      job.domain || "",
+      job.location || "",
+      job.experienceLevel || "",
+      job.salary !== null && job.salary !== undefined ? `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(job.salary))}/mo` : ""
+    ].filter(Boolean).join(" · ");
     return `<article class="listing-row recruiter-listing" data-recruiter-job="${job.jobId}">
-      <div class="recruiter-listing-copy"><strong>${escapeHTML(job.jobTitle)}</strong><small>${escapeHTML(job.companyName)} · Company verification: ${escapeHTML(companyStatus)}</small><small>Application fee disclosure: ${job.hasRegistrationFee ? "Requires caution" : "None declared"}</small></div>
+      <div class="recruiter-listing-copy"><strong>${escapeHTML(job.jobTitle)}</strong><small>${escapeHTML(job.companyName)} · Verification: ${escapeHTML(companyStatus)} · ${escapeHTML(job.recruiterEmail || "Recruiter email unavailable")}</small><small>${escapeHTML(detailsLine)}</small>${renderJobTagRow("Tech", job.technologies, "tech")}${renderJobTagRow("Skills", job.skills, "skill")}</div>
       <div class="recruiter-listing-actions"><span>${recruiterStatusBadge(job.jobStatus)}</span><button class="button button-secondary button-small" type="button" data-recruiter-job-details="${job.jobId}">Details</button><button class="button button-secondary button-small" type="button" data-edit-recruiter-job="${job.jobId}">Edit</button><button class="button button-secondary button-small" type="button" data-recruiter-job-applicants="${job.jobId}">Applicants</button>${withdrawn ? `<button class="button button-secondary button-small" type="button" disabled>Withdrawn</button>` : `<button class="button button-danger button-small" type="button" data-withdraw-recruiter-job="${job.jobId}" ${state.recruiterPendingActions.has(`withdraw:${job.jobId}`) ? "disabled" : ""}>${state.recruiterPendingActions.has(`withdraw:${job.jobId}`) ? "Withdrawing…" : "Withdraw listing"}</button>`}</div>
       ${job.hasRegistrationFee ? `<p class="job-warning" role="note">Warning: This job requires a registration fee. Exercise caution before proceeding.</p>` : ""}
       ${actionError ? `<p class="form-message field full visible" role="alert">${escapeHTML(actionError)}</p>` : ""}
@@ -1903,9 +1964,15 @@
       <p class="filter-count">Choose a company you manage. Editing listing details may return the listing to Pending review.</p>
       <form class="dashboard-form" id="recruiter-job-form" data-job-id="${isEditing ? job.jobId : ""}" novalidate>
         <div class="field full"><label for="recruiter-job-company">Company</label><select id="recruiter-job-company" name="companyId" required>${companyOptions}</select></div>
-        <div class="field full"><label for="recruiter-job-title">Job title</label><input id="recruiter-job-title" name="jobTitle" type="text" required minlength="2" maxlength="150" value="${escapeHTML(job?.jobTitle || "")}"></div>
-        <div class="field"><label for="recruiter-job-salary">Salary (optional)</label><input id="recruiter-job-salary" name="salary" type="number" min="0" max="9999999999.99" step="any" value="${job?.salary ?? ""}" placeholder="Amount"></div>
-        <div class="field"><label for="recruiter-job-url">Application URL (optional)</label><input id="recruiter-job-url" name="applicationUrl" type="url" maxlength="2048" value="${escapeHTML(job?.applicationUrl || "")}" placeholder="https://example.com/apply"></div>
+        <div class="field"><label for="recruiter-job-title">Job title</label><input id="recruiter-job-title" name="jobTitle" type="text" required minlength="2" maxlength="150" value="${escapeHTML(job?.jobTitle || "")}"></div>
+        <div class="field"><label for="recruiter-job-domain">Domain / Industry</label><input id="recruiter-job-domain" name="domain" type="text" maxlength="100" value="${escapeHTML(job?.domain || "")}" placeholder="e.g. FinTech, Healthcare AI, Cloud"></div>
+        <div class="field"><label for="recruiter-job-location">Location</label><input id="recruiter-job-location" name="location" type="text" maxlength="150" value="${escapeHTML(job?.location || "")}" placeholder="e.g. Bengaluru, Karnataka (Hybrid)"></div>
+        <div class="field"><label for="recruiter-job-experience">Experience / Fresher required</label><input id="recruiter-job-experience" name="experienceLevel" type="text" maxlength="120" value="${escapeHTML(job?.experienceLevel || "")}" placeholder="e.g. Fresher (0–1 yr) or Experienced (2–4 yrs)"></div>
+        <div class="field"><label for="recruiter-job-tech">Technologies</label><input id="recruiter-job-tech" name="technologies" type="text" maxlength="300" value="${escapeHTML(job?.technologies || "")}" placeholder="Comma-separated, e.g. React, Node.js, PostgreSQL"></div>
+        <div class="field"><label for="recruiter-job-skills">Key skills</label><input id="recruiter-job-skills" name="skills" type="text" maxlength="400" value="${escapeHTML(job?.skills || "")}" placeholder="Comma-separated, e.g. REST APIs, System Design"></div>
+        <div class="field"><label for="recruiter-job-salary">Monthly salary in INR (optional)</label><input id="recruiter-job-salary" name="salary" type="number" min="0" max="9999999999.99" step="any" value="${job?.salary ?? ""}" placeholder="e.g. 65000"></div>
+        <div class="field"><label for="recruiter-job-email">Recruiter email ID (optional)</label><input id="recruiter-job-email" name="recruiterEmail" type="email" maxlength="150" value="${escapeHTML(job?.recruiterEmail || state.authUser?.email || "")}" placeholder="talent@company.com"></div>
+        <div class="field full"><label for="recruiter-job-url">Application URL (optional)</label><input id="recruiter-job-url" name="applicationUrl" type="url" maxlength="2048" value="${escapeHTML(job?.applicationUrl || "")}" placeholder="https://example.com/apply"></div>
         <div class="field full"><label for="recruiter-job-description">Job description</label><textarea id="recruiter-job-description" name="description" required>${escapeHTML(job?.description || "")}</textarea></div>
         <div class="field full"><label class="check-label"><input type="checkbox" name="hasRegistrationFee" ${job?.hasRegistrationFee ? "checked" : ""}> This job requires a registration fee</label></div>
         <div class="field full"><div class="warning-callout">Candidates should never be asked to pay to apply. Any declared fee will be clearly flagged to job seekers.</div></div>
@@ -2143,6 +2210,12 @@
     const data = new FormData(form);
     const companyId = Number(data.get("companyId"));
     const jobTitle = String(data.get("jobTitle") || "").trim();
+    const domain = String(data.get("domain") || "").trim();
+    const location = String(data.get("location") || "").trim();
+    const experienceLevel = String(data.get("experienceLevel") || "").trim();
+    const technologies = String(data.get("technologies") || "").trim();
+    const skills = String(data.get("skills") || "").trim();
+    const recruiterEmail = String(data.get("recruiterEmail") || "").trim();
     const description = String(data.get("description") || "").trim();
     const applicationUrl = String(data.get("applicationUrl") || "").trim();
     const salaryValue = String(data.get("salary") || "").trim();
@@ -2176,6 +2249,12 @@
     const payload = {
       companyId,
       jobTitle,
+      domain: domain || null,
+      location: location || null,
+      experienceLevel: experienceLevel || null,
+      technologies: technologies || null,
+      skills: skills || null,
+      recruiterEmail: recruiterEmail || null,
       description,
       applicationUrl: applicationUrl || null,
       salary,
@@ -2256,10 +2335,13 @@
 
   function recruiterJobDetailsMarkup(job) {
     const companyStatus = recruiterCompanyStatusForJob(job);
-    return `<span class="eyebrow">Recruiter listing details</span><h2 id="recruiter-job-modal-title">${escapeHTML(job.jobTitle)}</h2>
+    const tile = (label, value) => `<div class="info-tile"><span>${label}</span><strong>${value}</strong></div>`;
+    return `<span class="eyebrow">Recruiter listing details · Job #${escapeHTML(job.jobId)}</span><h2 id="recruiter-job-modal-title">${escapeHTML(job.jobTitle)}</h2>
       <p>${escapeHTML(job.companyName)} · Company verification: ${escapeHTML(companyStatus)}</p>
-      <div class="profile-grid"><div class="info-tile"><span>Job status</span><strong>${escapeHTML(job.jobStatus)}</strong></div><div class="info-tile"><span>Salary</span><strong>${job.salary === null ? "Not listed" : escapeHTML(job.salary)}</strong></div><div class="info-tile"><span>Recruiter email</span><strong>${escapeHTML(job.recruiterEmail || "Not available")}</strong></div><div class="info-tile"><span>Application URL</span><strong>${isHttpUrl(job.applicationUrl) ? `<a href="${escapeHTML(job.applicationUrl)}" target="_blank" rel="noopener noreferrer">Open application page</a>` : escapeHTML(job.applicationUrl || "Not provided")}</strong></div></div>
-      <h3>Description</h3><p>${escapeHTML(job.description)}</p>${job.hasRegistrationFee ? `<div class="modal-warning"><strong>Registration fee disclosed.</strong> Candidates will see a caution warning on the listing.</div>` : `<p>No registration fee is declared for this listing.</p>`}
+      <div class="profile-grid">${tile("Job ID", `#${escapeHTML(job.jobId)}`)}${tile("Job status", escapeHTML(job.jobStatus))}${tile("Domain", escapeHTML(job.domain || "General"))}${tile("Location", escapeHTML(job.location || "Flexible"))}${tile("Experience / Fresher", escapeHTML(job.experienceLevel || "Not specified"))}${tile("Salary", job.salary === null ? "Not listed" : `₹${escapeHTML(new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(job.salary)))} / mo`)}${tile("Recruiter email", escapeHTML(job.recruiterEmail || "Not available"))}${tile("Application URL", isHttpUrl(job.applicationUrl) ? `<a href="${escapeHTML(job.applicationUrl)}" target="_blank" rel="noopener noreferrer">Open application page</a>` : escapeHTML(job.applicationUrl || "Not provided"))}</div>
+      ${renderJobTagRow("Technologies", job.technologies, "tech")}
+      ${renderJobTagRow("Skills", job.skills, "skill")}
+      <div class="job-detail-section"><h3>Description</h3><p>${escapeHTML(job.description)}</p></div>${job.hasRegistrationFee ? `<div class="modal-warning"><strong>Registration fee disclosed.</strong> Candidates will see a caution warning on the listing.</div>` : `<p>No registration fee is declared for this listing.</p>`}
       <p class="filter-count">Created ${job.createdAt ? escapeHTML(formatStudentDate(job.createdAt)) : "Date unavailable"}</p>`;
   }
 
@@ -2590,7 +2672,7 @@
     if (type === "job") {
       const company = record.company;
       const reasons = record.suspiciousReasons.length ? `<ul>${record.suspiciousReasons.map((reason) => `<li>${escapeHTML(reason)}</li>`).join("")}</ul>` : "No suspicious reasons recorded.";
-      return `<span class="eyebrow">Admin record · Job</span><h2 id="admin-detail-title">${escapeHTML(record.jobTitle)}</h2><div class="profile-grid">${tile("Job ID", escapeHTML(record.jobId))}${tile("Job status", adminStatusBadge(record.jobStatus))}${tile("Company", escapeHTML(company?.companyName || "Company unavailable"))}${tile("Company verification", escapeHTML(company?.verificationStatus || "Unavailable"))}${tile("Salary", record.salary === null ? "Not listed" : escapeHTML(record.salary))}${tile("Recruiter email", escapeHTML(record.recruiterEmail || "Not available"))}${tile("Application URL", isHttpUrl(record.applicationUrl) ? `<a href="${escapeHTML(record.applicationUrl)}" target="_blank" rel="noopener noreferrer">Open application page</a>` : escapeHTML(record.applicationUrl || "Not provided"))}${tile("Registration fee", record.hasRegistrationFee ? "Declared" : "Not declared")}</div>${record.hasRegistrationFee || record.hasRegistrationFeeWarning ? `<div class="modal-warning"><strong>Warning: This job requires a registration fee. Exercise caution before proceeding.</strong></div>` : ""}<h3>Job description</h3><p>${escapeHTML(record.description)}</p><h3>Suspicious indicators</h3>${reasons}`;
+      return `<span class="eyebrow">Admin record · Job</span><h2 id="admin-detail-title">${escapeHTML(record.jobTitle)}</h2><div class="profile-grid">${tile("Job ID", `#${escapeHTML(record.jobId)}`)}${tile("Job status", adminStatusBadge(record.jobStatus))}${tile("Company", escapeHTML(company?.companyName || "Company unavailable"))}${tile("Company verification", escapeHTML(company?.verificationStatus || "Unavailable"))}${tile("Domain", escapeHTML(record.domain || "General"))}${tile("Location", escapeHTML(record.location || "Flexible"))}${tile("Experience / Fresher", escapeHTML(record.experienceLevel || "Not specified"))}${tile("Salary", record.salary === null ? "Not listed" : `₹${escapeHTML(new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(record.salary)))} / mo`)}${tile("Recruiter email", escapeHTML(record.recruiterEmail || "Not available"))}${tile("Application URL", isHttpUrl(record.applicationUrl) ? `<a href="${escapeHTML(record.applicationUrl)}" target="_blank" rel="noopener noreferrer">Open application page</a>` : escapeHTML(record.applicationUrl || "Not provided"))}${tile("Registration fee", record.hasRegistrationFee ? "Declared" : "Not declared")}</div>${renderJobTagRow("Technologies", record.technologies, "tech")}${renderJobTagRow("Skills", record.skills, "skill")}${record.hasRegistrationFee || record.hasRegistrationFeeWarning ? `<div class="modal-warning"><strong>Warning: This job requires a registration fee. Exercise caution before proceeding.</strong></div>` : ""}<h3>Job description</h3><p>${escapeHTML(record.description)}</p><h3>Suspicious indicators</h3>${reasons}`;
     }
     if (type === "report") {
       return `<span class="eyebrow">Admin record · Report</span><h2 id="admin-detail-title">Report #${record.reportId}</h2><div class="profile-grid">${tile("Job ID", escapeHTML(record.jobId))}${tile("Reporting user ID", escapeHTML(record.userId))}${tile("Status", adminStatusBadge(record.status))}${tile("Created", escapeHTML(adminDate(record.createdAt)))}</div><h3>Reason</h3><p>${escapeHTML(record.reason)}</p><h3>Description</h3><p>${escapeHTML(record.description || "No description provided.")}</p>`;

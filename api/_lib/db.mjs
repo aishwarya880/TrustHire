@@ -56,6 +56,11 @@ CREATE TABLE IF NOT EXISTS job_listings (
   company_id INTEGER REFERENCES companies(company_id),
   job_title VARCHAR(150) NOT NULL,
   description TEXT NOT NULL,
+  domain VARCHAR(100),
+  technologies VARCHAR(300),
+  skills VARCHAR(400),
+  location VARCHAR(150),
+  experience_level VARCHAR(120),
   recruiter_email VARCHAR(150),
   application_url VARCHAR(2048),
   salary NUMERIC(12,2),
@@ -63,6 +68,11 @@ CREATE TABLE IF NOT EXISTS job_listings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   job_status VARCHAR(30) NOT NULL DEFAULT 'Pending'
 );
+ALTER TABLE job_listings ADD COLUMN IF NOT EXISTS domain VARCHAR(100);
+ALTER TABLE job_listings ADD COLUMN IF NOT EXISTS technologies VARCHAR(300);
+ALTER TABLE job_listings ADD COLUMN IF NOT EXISTS skills VARCHAR(400);
+ALTER TABLE job_listings ADD COLUMN IF NOT EXISTS location VARCHAR(150);
+ALTER TABLE job_listings ADD COLUMN IF NOT EXISTS experience_level VARCHAR(120);
 CREATE INDEX IF NOT EXISTS ix_job_listings_company_id ON job_listings (company_id);
 CREATE INDEX IF NOT EXISTS ix_job_listings_recruiter_user_id ON job_listings (recruiter_user_id);
 

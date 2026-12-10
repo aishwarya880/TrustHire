@@ -60,6 +60,11 @@ function toAdminJob(row) {
     companyId: row.company_id ?? null,
     jobTitle: row.job_title,
     description: row.description,
+    domain: row.domain ?? null,
+    technologies: row.technologies ?? null,
+    skills: row.skills ?? null,
+    location: row.location ?? null,
+    experienceLevel: row.experience_level ?? null,
     recruiterEmail: row.recruiter_email ?? null,
     applicationUrl: row.application_url ?? null,
     company:
@@ -102,7 +107,7 @@ async function queryJobPage(pool, url, suspiciousOnly) {
   if (search) {
     params.push(`%${search}%`);
     const p = `$${params.length}`;
-    clauses.push(`(j.job_title ILIKE ${p} OR j.description ILIKE ${p} OR COALESCE(j.recruiter_email, '') ILIKE ${p} OR COALESCE(c.company_name, '') ILIKE ${p})`);
+    clauses.push(`(j.job_title ILIKE ${p} OR j.description ILIKE ${p} OR COALESCE(j.domain, '') ILIKE ${p} OR COALESCE(j.technologies, '') ILIKE ${p} OR COALESCE(j.skills, '') ILIKE ${p} OR COALESCE(j.location, '') ILIKE ${p} OR COALESCE(j.experience_level, '') ILIKE ${p} OR COALESCE(j.recruiter_email, '') ILIKE ${p} OR COALESCE(c.company_name, '') ILIKE ${p})`);
   }
   if (suspiciousOnly) {
     clauses.push(SUSPICIOUS_SQL);
