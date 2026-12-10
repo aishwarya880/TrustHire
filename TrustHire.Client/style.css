@@ -177,6 +177,7 @@ h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -1.5px; }
 .section { padding: 96px max(7vw, 24px); }
 .section-soft { background: #f3f1e9; }
 #how-it-works { background: #fcf6ec; }
+#opportunities, #safety { background: #f3e6d4; }
 .steps-grid { width: min(1050px, 100%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 0 auto; }
 .step-card { position: relative; padding: 29px 27px 27px; border: 1px solid #e8e5db; border-radius: var(--radius); background: rgba(255, 254, 250, .76); transition: transform .25s ease, box-shadow .25s ease; }
 .step-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-soft); }
