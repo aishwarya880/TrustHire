@@ -142,6 +142,32 @@
   const iconMark = (letter, extraClass = "") =>
     `<span class="company-logo ${extraClass}" aria-hidden="true">${escapeHTML(letter)}</span>`;
 
+  const SVG_ICONS = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    shield: '<path d="M12 3 5 6v6c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V6l-7-3Z"/><path d="m9.5 12.2 1.8 1.8 3.7-3.8"/>',
+    arrowUpRight: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
+    alert: '<path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 10v4"/><circle cx="12" cy="16.8" r=".7" fill="currentColor" stroke="none"/>',
+    check: '<path d="M5 12.5 9.5 17 19 7.5"/>',
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',
+    heart: '<path d="M12 20s-7-4.5-8.5-9.2A4.8 4.8 0 0 1 12 6.8a4.8 4.8 0 0 1 8.5 4C19 15.5 12 20 12 20Z"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    bell: '<path d="M6.5 15.5V10a5.5 5.5 0 1 1 11 0v5.5L19 17H5l1.5-1.5Z"/><path d="M10 19.5a2 2 0 0 0 4 0"/>',
+    building: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20v-4h4v4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    flag: '<path d="M5 4v17"/><path d="M5 5h11l-2 4 2 4H5"/>',
+    fileCheck: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/>',
+    activity: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16.5 9 5 9-5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+  };
+
+  function svgIcon(name, className = "ui-icon") {
+    const body = SVG_ICONS[name] || SVG_ICONS.info;
+    return `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  }
+
   function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -1097,13 +1123,16 @@
               <span>A safer search starts with asking the right questions.</span>
             </div>
           </div>
-          <div class="hero-art" role="img" aria-label="Illustration of a job seeker surrounded by trust and opportunity signals">
-            <div class="art-orbit"></div><div class="art-core"><div class="art-person"></div></div>
-            <div class="floating-card trusted"><span class="floating-check" aria-hidden="true">✓</span><span><strong>Verification matters</strong><small>Check before you connect</small></span></div>
-            <div class="floating-card match"><span class="match-score">YOU</span><span><strong>Your next chapter</strong><small>Explore with confidence</small></span></div>
+          <div class="hero-art" role="img" aria-label="Illustration of a student reviewing verified opportunities on a laptop with TrustHire safety signals">
+            <div class="art-orbit"></div>
+            <div class="hero-visual-frame">
+              <img class="hero-illustration" src="assets/hero-career.jpg" alt="Student reviewing verified career opportunities on a laptop" width="460" height="460">
+            </div>
+            <div class="floating-card trusted"><span class="floating-check" aria-hidden="true">${svgIcon("shield")}</span><span><strong>Verification matters</strong><small>Check before you connect</small></span></div>
+            <div class="floating-card match"><span class="match-score">₹0</span><span><strong>Zero-fee promise</strong><small>Never pay to apply</small></span></div>
           </div>
         </div>
-        <div class="hero-trust-row"><p>Build your career with clarity, not pressure.</p><span class="mini-proof"><b aria-hidden="true">✓</b> Clear verification signals</span><span class="mini-proof"><b aria-hidden="true">!</b> Transparent fee warnings</span></div>
+        <div class="hero-trust-row"><p>Build your career with clarity, not pressure.</p><span class="mini-proof"><b aria-hidden="true">${svgIcon("check")}</b> Clear verification signals</span><span class="mini-proof"><b aria-hidden="true">${svgIcon("alert")}</b> Transparent fee warnings</span></div>
       </section>
       <section class="stats-strip" aria-label="TrustHire at a glance">
         <div class="stat-item"><strong>01</strong><span>Check the company, not just the offer</span></div>
@@ -1114,9 +1143,9 @@
       <section class="section" id="how-it-works">
         <div class="section-heading"><span class="eyebrow">A clearer path forward</span><h2>Good opportunities.<br>Better informed choices.</h2><p>Job searching is a big step. TrustHire puts useful information and practical safety reminders along the way.</p></div>
         <div class="steps-grid">
-          <article class="step-card"><span class="step-number">STEP 01</span><div class="step-icon" aria-hidden="true">⌕</div><h3>Explore thoughtfully</h3><p>Find roles that fit your interests, location, and the kind of career you want to build.</p></article>
-          <article class="step-card"><span class="step-number">STEP 02</span><div class="step-icon" aria-hidden="true">◎</div><h3>Look for the details</h3><p>Review company verification signals and read fee disclosures before deciding what feels right.</p></article>
-          <article class="step-card"><span class="step-number">STEP 03</span><div class="step-icon" aria-hidden="true">↗</div><h3>Make your next move</h3><p>Connect with recruiters and pursue opportunities at your pace, with questions ready.</p></article>
+          <article class="step-card"><span class="step-number">STEP 01</span><div class="step-icon" aria-hidden="true">${svgIcon("search")}</div><h3>Explore thoughtfully</h3><p>Find roles that fit your interests, location, and the kind of career you want to build.</p></article>
+          <article class="step-card"><span class="step-number">STEP 02</span><div class="step-icon" aria-hidden="true">${svgIcon("shield")}</div><h3>Look for the details</h3><p>Review company verification signals and read fee disclosures before deciding what feels right.</p></article>
+          <article class="step-card"><span class="step-number">STEP 03</span><div class="step-icon" aria-hidden="true">${svgIcon("arrowUpRight")}</div><h3>Make your next move</h3><p>Connect with recruiters and pursue opportunities at your pace, with questions ready.</p></article>
         </div>
       </section>
       <section class="section section-soft" id="opportunities">
@@ -1126,9 +1155,13 @@
       </section>
       <section class="section" id="safety">
         <div class="trust-panel">
-          <div class="trust-visual" aria-hidden="true"><span class="trust-chip one"><b>✓</b> Verification is a signal</span><div class="shield">✓</div><span class="trust-chip two"><b>!</b> Pause at fee requests</span></div>
+          <div class="trust-visual">
+            <img class="trust-illustration" src="assets/safety-shield.jpg" alt="TrustHire verification shield and job offer inspection" width="420" height="420" loading="lazy">
+            <span class="trust-chip one"><b>${svgIcon("shield")}</b> Verification is a signal</span>
+            <span class="trust-chip two"><b>${svgIcon("alert")}</b> Pause at fee requests</span>
+          </div>
           <div class="trust-copy"><span class="eyebrow">Your safety comes first</span><h2>Trust is earned.<br>Not assumed.</h2><p>TrustHire is designed to make important information easier to notice. A label is a signal—not a guarantee—and you should always verify details independently.</p>
-            <ul class="trust-list"><li><b>✓</b><span><strong>Verification status, clearly shown.</strong> A company is never called genuine without a completed verification.</span></li><li><b>!</b><span><strong>Registration fees deserve caution.</strong> Legitimate employers do not ask candidates to pay to apply or secure a job.</span></li><li><b>↗</b><span><strong>Ask questions and take your time.</strong> Don't share sensitive information or money under pressure.</span></li></ul>
+            <ul class="trust-list"><li><b>${svgIcon("check")}</b><span><strong>Verification status, clearly shown.</strong> A company is never called genuine without a completed verification.</span></li><li><b>${svgIcon("alert")}</b><span><strong>Registration fees deserve caution.</strong> Legitimate employers do not ask candidates to pay to apply or secure a job.</span></li><li><b>${svgIcon("arrowUpRight")}</b><span><strong>Ask questions and take your time.</strong> Don't share sensitive information or money under pressure.</span></li></ul>
             <a class="button button-primary" href="#/jobs">Browse opportunities <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -1157,7 +1190,7 @@
   function authPage(mode) {
     const signup = mode === "signup";
     return `<section class="auth-shell" aria-label="${signup ? "Create your account" : "Log in"}">
-      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p></div><div class="auth-aside-note"><b>✓</b><span>Trust is earned. Always review the details.</span></div></aside>
+      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p><div class="auth-visual-frame"><img class="auth-illustration" src="assets/auth-journey.jpg" alt="" loading="lazy"></div></div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
       <div class="auth-main"><div class="auth-form-wrap">
         <span class="eyebrow">${signup ? "Join TrustHire" : "Your account"}</span>
         <h2>${signup ? "Create your account" : "Welcome back"}</h2>
@@ -1186,7 +1219,7 @@
       </form>
       <div id="student-jobs-actions-status" aria-live="polite"></div>
       <div class="jobs-layout"><div><p class="filter-count" id="student-jobs-count" aria-live="polite"></p><div class="jobs-results" id="student-jobs-results"></div></div>
-        <aside class="safety-card"><h3>Take a moment to check</h3><p>Verification is a status signal, not a guarantee. Confirm company details independently and never pay a fee to apply for a job.</p><a class="button button-secondary button-small" href="#/#safety">Read safety tips <span aria-hidden="true">→</span></a></aside>
+        <aside class="safety-card"><img class="safety-thumb" src="assets/workspace-empty.jpg" alt="" loading="lazy"><h3>Take a moment to check</h3><p>Verification is a status signal, not a guarantee. Confirm company details independently and never pay a fee to apply for a job.</p><a class="button button-secondary button-small" href="#/#safety">Read safety tips <span aria-hidden="true">→</span></a></aside>
       </div>
     </section>`;
   }
@@ -1281,7 +1314,7 @@
     const container = document.querySelector("#student-featured-jobs");
     if (!container) return;
     if (state.authUser?.role !== "Student") {
-      container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><strong>Student sign-in required</strong>Sign in with a Student account to explore approved job listings.<br><a class="button button-secondary button-small" href="#/login" style="margin-top:14px">Log in</a></div>`;
+      container.innerHTML = `<div class="empty-state empty-state-illustrated" style="grid-column:1/-1"><img class="empty-illustration" src="assets/workspace-empty.jpg" alt="" loading="lazy"><strong>Student sign-in required</strong>Sign in with a Student account to explore approved job listings.<br><a class="button button-secondary button-small" href="#/login" style="margin-top:14px">Log in</a></div>`;
       return;
     }
 
@@ -1353,21 +1386,21 @@
         ? "Your profile, companies, job listings, and applicant records are loaded from TrustHire. Notifications remain illustrative."
         : "Platform statistics, review queues, and read-only oversight data are loaded through the authorized Admin API.";
     const navItems = role === "student"
-      ? [["overview", "Overview", "⌂"], ["saved", "Saved jobs", "♡"], ["applications", "Applications", "▤"], ["profile", "My profile", "◉"], ["notifications", "Notifications", "♧"]]
+      ? [["overview", "Overview", svgIcon("home")], ["saved", "Saved jobs", svgIcon("heart")], ["applications", "Applications", svgIcon("briefcase")], ["profile", "My profile", svgIcon("user")], ["notifications", "Notifications", svgIcon("bell")]]
       : role === "recruiter"
-        ? [["overview", "Overview", "⌂"], ["jobs", "Manage jobs", "▤"], ["post-job", "Post a job", "+"], ["applicants", "Applicants", "◉"], ["company", "Company profile", "◇"], ["profile", "My profile", "◉"], ["notifications", "Notifications", "♧"]]
-        : [["overview", "Overview", "⌂"], ["users", "Manage users", "◉"], ["companies", "Companies", "◇"], ["listings", "Review listings", "▤"], ["suspicious", "Suspicious jobs", "⚑"], ["reports", "Reports", "▤"], ["analysis", "Analysis results", "◉"], ["risks", "Risk findings", "⚑"], ["applications", "Applications", "▤"]];
+        ? [["overview", "Overview", svgIcon("home")], ["jobs", "Manage jobs", svgIcon("briefcase")], ["post-job", "Post a job", svgIcon("plus")], ["applicants", "Applicants", svgIcon("user")], ["company", "Company profile", svgIcon("building")], ["profile", "My profile", svgIcon("user")], ["notifications", "Notifications", svgIcon("bell")]]
+        : [["overview", "Overview", svgIcon("home")], ["users", "Manage users", svgIcon("user")], ["companies", "Companies", svgIcon("building")], ["listings", "Review listings", svgIcon("fileCheck")], ["suspicious", "Suspicious jobs", svgIcon("flag")], ["reports", "Reports", svgIcon("alert")], ["analysis", "Analysis results", svgIcon("activity")], ["risks", "Risk findings", svgIcon("layers")], ["applications", "Applications", svgIcon("briefcase")]];
 
     return `<div class="dashboard-shell">
       <aside class="dashboard-sidebar" aria-label="${roleName} dashboard navigation">
         <div class="dash-user"><span class="dash-avatar">${role === "admin" ? "TH" : role === "student" ? "ST" : "RC"}</span><span><strong>${escapeHTML(state.authUser.fullName)}</strong><small>${escapeHTML(state.authUser.email)}</small></span></div>
         <span class="sidebar-label">Workspace</span><nav class="sidebar-nav" aria-label="Dashboard sections">${navItems.map(([key, label, icon]) => dashboardNavLink(role, key, label, icon)).join("")}</nav>
-        <span class="sidebar-label">Explore</span><nav class="sidebar-nav"><a href="#/jobs"><span class="nav-icon" aria-hidden="true">⌕</span>Explore jobs</a><a href="#/"><span class="nav-icon" aria-hidden="true">↖</span>Back to home</a></nav>
+        <span class="sidebar-label">Explore</span><nav class="sidebar-nav"><a href="#/jobs"><span class="nav-icon" aria-hidden="true">${svgIcon("search")}</span>Explore jobs</a><a href="#/"><span class="nav-icon" aria-hidden="true">${svgIcon("arrowUpRight")}</span>Back to home</a></nav>
         <div class="sidebar-bottom"><a class="text-link" href="#/" data-logout>Log out →</a></div>
       </aside>
       <section class="dashboard-main"><div class="dashboard-main-inner">
-        <div class="dashboard-topbar"><div><span class="eyebrow">${roleName} workspace</span><h1>${dashboardHeading(role, tab)}</h1><p>${dashboardSubheading(role, tab)}</p></div><div class="dash-top-actions"><button class="icon-button mobile-dashboard-menu" type="button" aria-label="Open dashboard menu" aria-expanded="false">☰</button><button class="icon-button" type="button" data-notifications aria-label="Preview notifications">♧<span class="notification-dot"></span></button>${role === "recruiter" && tab === "overview" ? `<a class="button button-primary button-small" href="#/dashboard/recruiter/post-job">+ Post a job</a>` : ""}</div></div>
-        <div class="preview-banner" role="note"><span aria-hidden="true">ⓘ</span><span><strong>${role === "student" || role === "recruiter" || role === "admin" ? `${roleName} services connected.` : "Preview only."}</strong> ${dashboardNotice}</span></div>
+        <div class="dashboard-topbar"><div><span class="eyebrow">${roleName} workspace</span><h1>${dashboardHeading(role, tab)}</h1><p>${dashboardSubheading(role, tab)}</p></div><div class="dash-top-actions"><button class="icon-button mobile-dashboard-menu" type="button" aria-label="Open dashboard menu" aria-expanded="false">${svgIcon("menu")}</button><button class="icon-button" type="button" data-notifications aria-label="Preview notifications">${svgIcon("bell")}<span class="notification-dot"></span></button>${role === "recruiter" && tab === "overview" ? `<a class="button button-primary button-small" href="#/dashboard/recruiter/post-job">+ Post a job</a>` : ""}</div></div>
+        <div class="preview-banner" role="note"><span aria-hidden="true">${svgIcon("info")}</span><span><strong>${role === "student" || role === "recruiter" || role === "admin" ? `${roleName} services connected.` : "Preview only."}</strong> ${dashboardNotice}</span></div>
         ${dashboardContent(role, tab)}
       </div></section>
     </div>`;
@@ -1402,7 +1435,7 @@
     if (tab === "saved") {
       const bookmarks = state.studentData.bookmarks;
       if (bookmarks.status !== "loaded") return studentResourceMessage("bookmarks", "saved jobs");
-      return `<div class="panel-heading"><h2>Jobs you bookmarked</h2><a href="#/jobs">Find more jobs →</a></div>${bookmarks.data.length ? `<div class="jobs-results">${bookmarks.data.map((bookmark) => studentJobCard(bookmark.job, { showApply: true })).join("")}</div>` : `<div class="empty-state"><strong>No saved listings yet.</strong>Save an approved listing to see it here.<br><a class="button button-secondary button-small" href="#/jobs" style="margin-top:14px">Explore approved jobs</a></div>`}`;
+      return `<div class="panel-heading"><h2>Jobs you bookmarked</h2><a href="#/jobs">Find more jobs →</a></div>${bookmarks.data.length ? `<div class="jobs-results">${bookmarks.data.map((bookmark) => studentJobCard(bookmark.job, { showApply: true })).join("")}</div>` : `<div class="empty-state empty-state-illustrated"><img class="empty-illustration" src="assets/workspace-empty.jpg" alt="" loading="lazy"><strong>No saved listings yet.</strong>Save an approved listing to see it here.<br><a class="button button-secondary button-small" href="#/jobs" style="margin-top:14px">Explore approved jobs</a></div>`}`;
     }
     if (tab === "applications") return studentApplicationsContent();
     if (tab === "profile") return studentProfileContent();
@@ -1434,7 +1467,7 @@
       <div class="dashboard-columns"><div><div class="dash-panel"><div class="panel-heading"><h2>Approved opportunities</h2><a href="#/jobs">Browse all →</a></div>${jobsMarkup}</div></div>
       <div><div class="dash-panel"><div class="panel-heading"><h2>Your profile</h2><a href="#/dashboard/student/profile">Edit profile →</a></div>${profileMarkup}</div>
       <div class="dash-panel"><div class="panel-heading"><h3>Recent applications</h3><a href="#/dashboard/student/applications">View all</a></div>${recentActivity}</div>
-      <div class="safety-card"><h3>Before you apply</h3><p>Review the company’s actual verification status and any fee disclosure. Verify details independently before sharing information.</p><a class="button button-secondary button-small" href="#/#safety">Safety guide →</a></div></div></div>`;
+      <div class="safety-card"><img class="safety-thumb" src="assets/workspace-empty.jpg" alt="" loading="lazy"><h3>Before you apply</h3><p>Review the company’s actual verification status and any fee disclosure. Verify details independently before sharing information.</p><a class="button button-secondary button-small" href="#/#safety">Safety guide →</a></div></div></div>`;
   }
 
   function studentApplicationsContent() {
@@ -1888,7 +1921,7 @@
     const recent = jobs.data.slice(0, 4);
     return `${stats([["Active listings", String(activeCount), "Not withdrawn"], ["Applicants", "—", "Select a listing to review"], ["Pending review", String(pendingCount), "Awaiting job review"], ["Verified companies", String(verifiedCount), `of ${companies.data.length} companies`]])}
       <div class="dashboard-columns"><div class="dash-panel"><div class="panel-heading"><h2>Recent job listings</h2><a href="#/dashboard/recruiter/jobs">Manage jobs →</a></div>${recent.length ? `<div class="listing-stack">${recent.map(recruiterJobRow).join("")}</div>` : `<div class="empty-state"><strong>No job listings yet.</strong><a href="#/dashboard/recruiter/post-job">Post your first job</a></div>`}</div>
-      <div><div class="safety-card"><h3>Transparent listings build trust</h3><p>Provide clear role details and never ask candidates for money. Review your company’s actual verification status before posting.</p><a class="button button-primary button-small" href="#/dashboard/recruiter/post-job">Post a job →</a></div><div class="dash-panel"><div class="panel-heading"><h3>Your companies</h3><a href="#/dashboard/recruiter/company">Manage</a></div>${companies.data.length ? companies.data.map((company) => `<div class="metric-row"><span>${escapeHTML(company.companyName)}</span><strong>${escapeHTML(company.verificationStatus)}</strong></div>`).join("") : `<div class="empty-state"><strong>No companies added yet.</strong><a href="#/dashboard/recruiter/company">Add a company</a></div>`}</div></div></div>`;
+      <div><div class="safety-card"><img class="safety-thumb" src="assets/workspace-empty.jpg" alt="" loading="lazy"><h3>Transparent listings build trust</h3><p>Provide clear role details and never ask candidates for money. Review your company’s actual verification status before posting.</p><a class="button button-primary button-small" href="#/dashboard/recruiter/post-job">Post a job →</a></div><div class="dash-panel"><div class="panel-heading"><h3>Your companies</h3><a href="#/dashboard/recruiter/company">Manage</a></div>${companies.data.length ? companies.data.map((company) => `<div class="metric-row"><span>${escapeHTML(company.companyName)}</span><strong>${escapeHTML(company.verificationStatus)}</strong></div>`).join("") : `<div class="empty-state"><strong>No companies added yet.</strong><a href="#/dashboard/recruiter/company">Add a company</a></div>`}</div></div></div>`;
   }
 
   function recruiterContent(tab) {
@@ -2509,7 +2542,7 @@
     const totalLabel = (value) => value === null ? "—" : String(value);
     const totalNote = (value, note) => value === null ? "API total unavailable" : note;
     return `${stats([["Total users", totalLabel(data.totalUsers), totalNote(data.totalUsers, "Across all account roles")], ["Recruiters", totalLabel(data.totalRecruiters), totalNote(data.totalRecruiters, "Registered recruiter accounts")], ["Job listings", String(data.totalJobs), "Across the platform"], ["Pending approvals", totalLabel(data.pendingJobs), totalNote(data.pendingJobs, "Awaiting job review")], ["Companies", String(data.totalCompanies), "Listed in TrustHire"], ["Verified companies", String(data.verifiedCompanies), "Status recorded"], ["Pending companies", String(data.pendingCompanies), "Awaiting review"], ["Suspicious jobs", String(data.suspiciousJobs), "Safety signals to inspect"]])}
-      <div class="dashboard-columns"><div class="dash-panel"><div class="panel-heading"><h2>Admin workspaces</h2><span class="status-badge">Live API data</span></div><div class="metric-list"><div class="metric-row"><span>User management</span><a href="#/dashboard/admin/users">Open directory →</a></div><div class="metric-row"><span>Company verification queue</span><a href="#/dashboard/admin/companies">Review companies →</a></div><div class="metric-row"><span>Job review queue</span><a href="#/dashboard/admin/listings">Review listings →</a></div><div class="metric-row"><span>Reports and risk analysis</span><a href="#/dashboard/admin/reports">Open oversight →</a></div><div class="metric-row"><span>Applications</span><a href="#/dashboard/admin/applications">View applications →</a></div></div></div><div class="safety-card"><h3>Trust is earned, never assumed.</h3><p>Review company evidence and listing signals carefully. A suspicious indicator is not proof of wrongdoing.</p><a class="button button-secondary button-small" href="#/dashboard/admin/suspicious">Inspect suspicious jobs →</a></div></div>`;
+      <div class="dashboard-columns"><div class="dash-panel"><div class="panel-heading"><h2>Admin workspaces</h2><span class="status-badge">Live API data</span></div><div class="metric-list"><div class="metric-row"><span>User management</span><a href="#/dashboard/admin/users">Open directory →</a></div><div class="metric-row"><span>Company verification queue</span><a href="#/dashboard/admin/companies">Review companies →</a></div><div class="metric-row"><span>Job review queue</span><a href="#/dashboard/admin/listings">Review listings →</a></div><div class="metric-row"><span>Reports and risk analysis</span><a href="#/dashboard/admin/reports">Open oversight →</a></div><div class="metric-row"><span>Applications</span><a href="#/dashboard/admin/applications">View applications →</a></div></div></div><div class="safety-card"><img class="safety-thumb" src="assets/workspace-empty.jpg" alt="" loading="lazy"><h3>Trust is earned, never assumed.</h3><p>Review company evidence and listing signals carefully. A suspicious indicator is not proof of wrongdoing.</p><a class="button button-secondary button-small" href="#/dashboard/admin/suspicious">Inspect suspicious jobs →</a></div></div>`;
   }
 
   function adminDetailMarkup(type, record) {
@@ -2551,7 +2584,7 @@
   }
 
   function renderNotFound() {
-    main.innerHTML = `<section class="not-found"><div><span class="eyebrow">That page wandered off</span><h1>We can’t find that page.</h1><p>The link may have changed, but there are good places to go from here.</p><a class="button button-primary" href="#/">Back to TrustHire</a></div></section>`;
+    main.innerHTML = `<section class="not-found"><div><img class="empty-illustration" src="assets/auth-journey.jpg" alt="" loading="lazy"><span class="eyebrow">That page wandered off</span><h1>We can’t find that page.</h1><p>The link may have changed, but there are good places to go from here.</p><a class="button button-primary" href="#/">Back to TrustHire</a></div></section>`;
     footer.innerHTML = footerMarkup;
   }
 

@@ -49,6 +49,11 @@ for (const file of staticFiles) {
   }
 }
 
+const assetsSrc = path.join(clientDir, "assets");
+if (fs.existsSync(assetsSrc)) {
+  fs.cpSync(assetsSrc, path.join(outDir, "assets"), { recursive: true });
+}
+
 if (prodApiUrl) {
   console.log(`Built TrustHire.Client into dist/ with production API URL: ${prodApiUrl}`);
 } else {
