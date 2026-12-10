@@ -179,7 +179,7 @@ h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -1.5px; }
 #how-it-works { background: #fcf6ec; }
 #opportunities, #safety { background: #f3e6d4; }
 .steps-grid { width: min(1050px, 100%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 0 auto; }
-.step-card { position: relative; padding: 29px 27px 27px; border: 1px solid #e8e5db; border-radius: var(--radius); background: rgba(255, 254, 250, .76); transition: transform .25s ease, box-shadow .25s ease; }
+.step-card { position: relative; padding: 29px 27px 27px; border: 1px solid rgba(128, 96, 68, .18); border-radius: var(--radius); background: #f2eae1; transition: transform .25s ease, box-shadow .25s ease; }
 .step-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-soft); }
 .step-number { color: var(--sand); font: 700 12px "Manrope", sans-serif; letter-spacing: 1px; }
 .step-icon { width: 48px; height: 48px; display: grid; place-items: center; margin: 23px 0 19px; border-radius: 15px; background: #eeece2; color: var(--moss); font-size: 21px; }
