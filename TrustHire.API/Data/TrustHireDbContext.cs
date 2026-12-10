@@ -67,6 +67,11 @@ namespace TrustHire.API.Data
             modelBuilder.Entity<JobListing>(entity =>
             {
                 entity.Property(job => job.JobTitle).HasMaxLength(150);
+                entity.Property(job => job.Domain).HasMaxLength(100);
+                entity.Property(job => job.Technologies).HasMaxLength(300);
+                entity.Property(job => job.Skills).HasMaxLength(400);
+                entity.Property(job => job.Location).HasMaxLength(150);
+                entity.Property(job => job.ExperienceLevel).HasMaxLength(120);
                 entity.Property(job => job.RecruiterEmail).HasMaxLength(150);
                 entity.Property(job => job.ApplicationUrl).HasMaxLength(2048);
                 entity.Property(job => job.Salary).HasPrecision(12, 2);
@@ -95,6 +100,10 @@ namespace TrustHire.API.Data
 
             modelBuilder.Entity<Report>(entity =>
             {
+                entity.Property(report => report.JobTitle).HasMaxLength(150);
+                entity.Property(report => report.CompanyName).HasMaxLength(150);
+                entity.Property(report => report.RecruiterEmail).HasMaxLength(150);
+                entity.Property(report => report.ApplicationUrl).HasMaxLength(2048);
                 entity.Property(report => report.Reason).HasMaxLength(150);
                 entity.Property(report => report.Status)
                     .HasMaxLength(30)
@@ -105,6 +114,13 @@ namespace TrustHire.API.Data
                 entity.HasOne<JobListing>()
                     .WithMany()
                     .HasForeignKey(report => report.JobId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne<AnalysisResult>()
+                    .WithMany()
+                    .HasForeignKey(report => report.AnalysisId)
+                    .IsRequired(false)
                     .OnDelete(DeleteBehavior.NoAction);
 
                 entity.HasOne<User>()
@@ -116,13 +132,25 @@ namespace TrustHire.API.Data
             modelBuilder.Entity<AnalysisResult>(entity =>
             {
                 entity.HasKey(result => result.AnalysisId);
+                entity.Property(result => result.JobTitle).HasMaxLength(150);
+                entity.Property(result => result.CompanyName).HasMaxLength(150);
+                entity.Property(result => result.RecruiterEmail).HasMaxLength(150);
+                entity.Property(result => result.ApplicationUrl).HasMaxLength(2048);
                 entity.Property(result => result.RiskLevel).HasMaxLength(20);
+                entity.Property(result => result.RiskCategory).HasMaxLength(80);
                 entity.Property(result => result.AnalyzedAt)
                     .HasDefaultValueSql("sysdatetime()");
 
                 entity.HasOne<JobListing>()
                     .WithMany()
                     .HasForeignKey(result => result.JobId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne<User>()
+                    .WithMany()
+                    .HasForeignKey(result => result.StudentUserId)
+                    .IsRequired(false)
                     .OnDelete(DeleteBehavior.NoAction);
             });
 

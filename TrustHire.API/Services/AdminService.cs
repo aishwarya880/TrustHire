@@ -365,7 +365,13 @@ namespace TrustHire.API.Services
                 reports = reports.Where(report =>
                     report.Reason.Contains(search) ||
                     (report.Description != null &&
-                     report.Description.Contains(search)));
+                     report.Description.Contains(search)) ||
+                    (report.CompanyName != null &&
+                     report.CompanyName.Contains(search)) ||
+                    (report.RecruiterEmail != null &&
+                     report.RecruiterEmail.Contains(search)) ||
+                    (report.JobTitle != null &&
+                     report.JobTitle.Contains(search)));
             }
 
             var totalCount = await reports.CountAsync(cancellationToken);
@@ -379,8 +385,13 @@ namespace TrustHire.API.Services
                     ReportId = report.ReportId,
                     JobId = report.JobId,
                     UserId = report.UserId,
+                    JobTitle = report.JobTitle,
+                    CompanyName = report.CompanyName,
+                    RecruiterEmail = report.RecruiterEmail,
+                    ApplicationUrl = report.ApplicationUrl,
                     Reason = report.Reason,
                     Description = report.Description,
+                    SupportingEvidence = report.SupportingEvidence,
                     Status = report.Status,
                     CreatedAt = report.CreatedAt
                 })
@@ -405,8 +416,13 @@ namespace TrustHire.API.Services
                     ReportId = report.ReportId,
                     JobId = report.JobId,
                     UserId = report.UserId,
+                    JobTitle = report.JobTitle,
+                    CompanyName = report.CompanyName,
+                    RecruiterEmail = report.RecruiterEmail,
+                    ApplicationUrl = report.ApplicationUrl,
                     Reason = report.Reason,
                     Description = report.Description,
+                    SupportingEvidence = report.SupportingEvidence,
                     Status = report.Status,
                     CreatedAt = report.CreatedAt
                 })
@@ -444,8 +460,11 @@ namespace TrustHire.API.Services
                 {
                     AnalysisId = result.AnalysisId,
                     JobId = result.JobId,
+                    JobTitle = result.JobTitle,
+                    CompanyName = result.CompanyName,
                     RiskScore = result.RiskScore,
                     RiskLevel = result.RiskLevel,
+                    RiskCategory = result.RiskCategory,
                     AnalyzedAt = result.AnalyzedAt
                 })
                 .ToListAsync(cancellationToken);
@@ -468,8 +487,11 @@ namespace TrustHire.API.Services
                 {
                     AnalysisId = result.AnalysisId,
                     JobId = result.JobId,
+                    JobTitle = result.JobTitle,
+                    CompanyName = result.CompanyName,
                     RiskScore = result.RiskScore,
                     RiskLevel = result.RiskLevel,
+                    RiskCategory = result.RiskCategory,
                     AnalyzedAt = result.AnalyzedAt
                 })
                 .FirstOrDefaultAsync(cancellationToken);
@@ -720,6 +742,11 @@ namespace TrustHire.API.Services
                 CompanyId = job.CompanyId,
                 JobTitle = job.JobTitle,
                 Description = job.Description,
+                Domain = job.Domain,
+                Technologies = job.Technologies,
+                Skills = job.Skills,
+                Location = job.Location,
+                ExperienceLevel = job.ExperienceLevel,
                 RecruiterEmail = job.RecruiterEmail,
                 ApplicationUrl = job.ApplicationUrl,
                 Company = job.Company == null

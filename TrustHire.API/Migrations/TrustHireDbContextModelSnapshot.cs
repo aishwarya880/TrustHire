@@ -16,7 +16,7 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209103819_AddUserAccountStatus";
+    public override string LastMigrationId => "20261210121444_AddStructuredJobsAndRiskAnalyzer";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -40,8 +40,31 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("datetime2")
                     .HasDefaultValueSql("sysdatetime()");
 
-                b.Property<int>("JobId")
+                b.Property<string>("ApplicationUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("nvarchar(2048)");
+
+                b.Property<string>("CompanyName")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<int?>("JobId")
                     .HasColumnType("int");
+
+                b.Property<string>("JobTitle")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("Recommendations")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("RecruiterEmail")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("RiskCategory")
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
 
                 b.Property<string>("RiskLevel")
                     .IsRequired()
@@ -51,9 +74,17 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("RiskScore")
                     .HasColumnType("int");
 
+                b.Property<int?>("StudentUserId")
+                    .HasColumnType("int");
+
+                b.Property<string>("SubmittedDescription")
+                    .HasColumnType("nvarchar(max)");
+
                 b.HasKey("AnalysisId");
 
                 b.HasIndex("JobId");
+
+                b.HasIndex("StudentUserId");
 
                 b.ToTable("AnalysisResults");
             });
@@ -176,6 +207,14 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<string>("Domain")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("ExperienceLevel")
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
                 b.Property<bool>("HasRegistrationFee")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("bit")
@@ -192,6 +231,10 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(150)
                     .HasColumnType("nvarchar(150)");
 
+                b.Property<string>("Location")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
                 b.Property<string>("RecruiterEmail")
                     .HasMaxLength(150)
                     .HasColumnType("nvarchar(150)");
@@ -202,6 +245,14 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal?>("Salary")
                     .HasPrecision(12, 2)
                     .HasColumnType("decimal(12,2)");
+
+                b.Property<string>("Skills")
+                    .HasMaxLength(400)
+                    .HasColumnType("nvarchar(400)");
+
+                b.Property<string>("Technologies")
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
 
                 b.Property<int?>("UserId")
                     .HasColumnType("int");
@@ -225,6 +276,17 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(reportId);
 
+                b.Property<int?>("AnalysisId")
+                    .HasColumnType("int");
+
+                b.Property<string>("ApplicationUrl")
+                    .HasMaxLength(2048)
+                    .HasColumnType("nvarchar(2048)");
+
+                b.Property<string>("CompanyName")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
                 b.Property<DateTime?>("CreatedAt")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("datetime2")
@@ -233,11 +295,19 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Description")
                     .HasColumnType("nvarchar(max)");
 
-                b.Property<int>("JobId")
+                b.Property<int?>("JobId")
                     .HasColumnType("int");
+
+                b.Property<string>("JobTitle")
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
 
                 b.Property<string>("Reason")
                     .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("RecruiterEmail")
                     .HasMaxLength(150)
                     .HasColumnType("nvarchar(150)");
 
@@ -248,10 +318,15 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(30)")
                     .HasDefaultValue("Pending");
 
+                b.Property<string>("SupportingEvidence")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<int>("UserId")
                     .HasColumnType("int");
 
                 b.HasKey("ReportId");
+
+                b.HasIndex("AnalysisId");
 
                 b.HasIndex("JobId");
 
@@ -349,8 +424,12 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("TrustHire.API.Models.JobListing", null)
                     .WithMany()
                     .HasForeignKey("JobId")
-                    .OnDelete(DeleteBehavior.NoAction)
-                    .IsRequired();
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("TrustHire.API.Models.User", null)
+                    .WithMany()
+                    .HasForeignKey("StudentUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
             });
 
         modelBuilder.Entity("TrustHire.API.Models.Company", b =>
@@ -413,11 +492,15 @@ partial class TrustHireDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("TrustHire.API.Models.Report", b =>
             {
+                b.HasOne("TrustHire.API.Models.AnalysisResult", null)
+                    .WithMany()
+                    .HasForeignKey("AnalysisId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("TrustHire.API.Models.JobListing", null)
                     .WithMany()
                     .HasForeignKey("JobId")
-                    .OnDelete(DeleteBehavior.NoAction)
-                    .IsRequired();
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("TrustHire.API.Models.User", null)
                     .WithMany()

@@ -169,6 +169,123 @@ namespace TrustHire.API.Controllers
             return StatusCode(StatusCodes.Status201Created, result.Application);
         }
 
+        [HttpPost("analyze")]
+        public async Task<ActionResult<StudentAnalysisResponse>> AnalyzeJob(
+            AnalyzeJobRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!TryGetStudentUserId(out var studentUserId))
+            {
+                return Unauthorized();
+            }
+
+            if (!request.JobId.HasValue)
+            {
+                var desc = request.Description?.Trim() ?? string.Empty;
+                if (desc.Length < 15)
+                {
+                    return ValidationProblem(new ValidationProblemDetails(
+                        new Dictionary<string, string[]>
+                        {
+                            ["description"] = ["Paste a job or internship description (at least 15 characters)."]
+                        }));
+                }
+            }
+
+            var analysis = await _studentService.AnalyzeJobAsync(
+                studentUserId,
+                request,
+                cancellationToken);
+
+            if (analysis == null)
+            {
+                return NotFound(new { message = "Approved job listing not found." });
+            }
+
+            return StatusCode(StatusCodes.Status201Created, analysis);
+        }
+
+        [HttpGet("analyses")]
+        public async Task<ActionResult<IReadOnlyList<StudentAnalysisResponse>>> GetAnalyses(
+            CancellationToken cancellationToken)
+        {
+            if (!TryGetStudentUserId(out var studentUserId))
+            {
+                return Unauthorized();
+            }
+
+            var list = await _studentService.GetAnalysesAsync(
+                studentUserId,
+                cancellationToken);
+            return Ok(list);
+        }
+
+        [HttpGet("analyses/{analysisId:int}")]
+        public async Task<ActionResult<StudentAnalysisResponse>> GetAnalysis(
+            int analysisId,
+            CancellationToken cancellationToken)
+        {
+            if (!TryGetStudentUserId(out var studentUserId))
+            {
+                return Unauthorized();
+            }
+
+            var analysis = await _studentService.GetAnalysisByIdAsync(
+                studentUserId,
+                analysisId,
+                cancellationToken);
+            return analysis == null
+                ? NotFound(new { message = "Analysis report not found." })
+                : Ok(analysis);
+        }
+
+        [HttpGet("reports")]
+        public async Task<ActionResult<IReadOnlyList<StudentReportResponse>>> GetReports(
+            CancellationToken cancellationToken)
+        {
+            if (!TryGetStudentUserId(out var studentUserId))
+            {
+                return Unauthorized();
+            }
+
+            var reports = await _studentService.GetReportsAsync(
+                studentUserId,
+                cancellationToken);
+            return Ok(reports);
+        }
+
+        [HttpPost("reports")]
+        public async Task<ActionResult<StudentReportResponse>> CreateReport(
+            CreateStudentReportRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!TryGetStudentUserId(out var studentUserId))
+            {
+                return Unauthorized();
+            }
+
+            var (errorField, errorMessage, created) = await _studentService.CreateReportAsync(
+                studentUserId,
+                request,
+                cancellationToken);
+
+            if (errorField == "notFound")
+            {
+                return NotFound(new { message = errorMessage ?? "Job listing not found." });
+            }
+
+            if (errorField != null)
+            {
+                return ValidationProblem(new ValidationProblemDetails(
+                    new Dictionary<string, string[]>
+                    {
+                        [errorField] = [errorMessage ?? "Invalid report input."]
+                    }));
+            }
+
+            return StatusCode(StatusCodes.Status201Created, created);
+        }
+
         private bool TryGetStudentUserId(out int studentUserId)
         {
             return int.TryParse(

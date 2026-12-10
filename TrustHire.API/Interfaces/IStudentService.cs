@@ -42,5 +42,28 @@ namespace TrustHire.API.Interfaces
             int studentUserId,
             int jobId,
             CancellationToken cancellationToken);
+
+        Task<StudentAnalysisResponse?> AnalyzeJobAsync(
+            int studentUserId,
+            AnalyzeJobRequest request,
+            CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<StudentAnalysisResponse>> GetAnalysesAsync(
+            int studentUserId,
+            CancellationToken cancellationToken);
+
+        Task<StudentAnalysisResponse?> GetAnalysisByIdAsync(
+            int studentUserId,
+            int analysisId,
+            CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<StudentReportResponse>> GetReportsAsync(
+            int studentUserId,
+            CancellationToken cancellationToken);
+
+        Task<(string? ErrorField, string? ErrorMessage, StudentReportResponse? Report)> CreateReportAsync(
+            int studentUserId,
+            CreateStudentReportRequest request,
+            CancellationToken cancellationToken);
     }
 }

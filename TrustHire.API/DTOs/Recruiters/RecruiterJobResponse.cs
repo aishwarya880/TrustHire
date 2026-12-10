@@ -12,6 +12,16 @@ namespace TrustHire.API.DTOs.Recruiters
 
         public string Description { get; set; } = string.Empty;
 
+        public string? Domain { get; set; }
+
+        public string? Technologies { get; set; }
+
+        public string? Skills { get; set; }
+
+        public string? Location { get; set; }
+
+        public string? ExperienceLevel { get; set; }
+
         public string? RecruiterEmail { get; set; }
 
         public string? ApplicationUrl { get; set; }

@@ -244,6 +244,10 @@ namespace TrustHire.API.Services
                 return null;
             }
 
+            var effectiveEmail = string.IsNullOrWhiteSpace(request.RecruiterEmail)
+                ? recruiterEmail
+                : request.RecruiterEmail.Trim();
+
             var job = new JobListing
             {
                 UserId = null,
@@ -252,7 +256,12 @@ namespace TrustHire.API.Services
                 Company = company,
                 JobTitle = request.JobTitle.Trim(),
                 Description = request.Description.Trim(),
-                RecruiterEmail = recruiterEmail,
+                Domain = string.IsNullOrWhiteSpace(request.Domain) ? null : request.Domain.Trim(),
+                Technologies = string.IsNullOrWhiteSpace(request.Technologies) ? null : request.Technologies.Trim(),
+                Skills = string.IsNullOrWhiteSpace(request.Skills) ? null : request.Skills.Trim(),
+                Location = string.IsNullOrWhiteSpace(request.Location) ? null : request.Location.Trim(),
+                ExperienceLevel = string.IsNullOrWhiteSpace(request.ExperienceLevel) ? null : request.ExperienceLevel.Trim(),
+                RecruiterEmail = effectiveEmail,
                 ApplicationUrl = request.ApplicationUrl?.Trim(),
                 Salary = request.Salary,
                 HasRegistrationFee = request.HasRegistrationFee,
@@ -304,12 +313,25 @@ namespace TrustHire.API.Services
 
             var jobTitle = request.JobTitle.Trim();
             var description = request.Description.Trim();
+            var domain = string.IsNullOrWhiteSpace(request.Domain) ? null : request.Domain.Trim();
+            var technologies = string.IsNullOrWhiteSpace(request.Technologies) ? null : request.Technologies.Trim();
+            var skills = string.IsNullOrWhiteSpace(request.Skills) ? null : request.Skills.Trim();
+            var location = string.IsNullOrWhiteSpace(request.Location) ? null : request.Location.Trim();
+            var experienceLevel = string.IsNullOrWhiteSpace(request.ExperienceLevel) ? null : request.ExperienceLevel.Trim();
+            var effectiveEmail = string.IsNullOrWhiteSpace(request.RecruiterEmail)
+                ? recruiterEmail
+                : request.RecruiterEmail.Trim();
             var applicationUrl = request.ApplicationUrl?.Trim();
             var detailsChanged =
                 job.CompanyId != company.CompanyId ||
                 job.JobTitle != jobTitle ||
                 job.Description != description ||
-                job.RecruiterEmail != recruiterEmail ||
+                job.Domain != domain ||
+                job.Technologies != technologies ||
+                job.Skills != skills ||
+                job.Location != location ||
+                job.ExperienceLevel != experienceLevel ||
+                job.RecruiterEmail != effectiveEmail ||
                 job.ApplicationUrl != applicationUrl ||
                 job.Salary != request.Salary ||
                 job.HasRegistrationFee != request.HasRegistrationFee;
@@ -320,7 +342,12 @@ namespace TrustHire.API.Services
                 job.Company = company;
                 job.JobTitle = jobTitle;
                 job.Description = description;
-                job.RecruiterEmail = recruiterEmail;
+                job.Domain = domain;
+                job.Technologies = technologies;
+                job.Skills = skills;
+                job.Location = location;
+                job.ExperienceLevel = experienceLevel;
+                job.RecruiterEmail = effectiveEmail;
                 job.ApplicationUrl = applicationUrl;
                 job.Salary = request.Salary;
                 job.HasRegistrationFee = request.HasRegistrationFee;
@@ -558,6 +585,11 @@ namespace TrustHire.API.Services
                 CompanyName = job.Company?.CompanyName ?? string.Empty,
                 JobTitle = job.JobTitle,
                 Description = job.Description,
+                Domain = job.Domain,
+                Technologies = job.Technologies,
+                Skills = job.Skills,
+                Location = job.Location,
+                ExperienceLevel = job.ExperienceLevel,
                 RecruiterEmail = job.RecruiterEmail,
                 ApplicationUrl = job.ApplicationUrl,
                 Salary = job.Salary,

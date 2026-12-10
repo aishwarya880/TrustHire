@@ -226,8 +226,21 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("TrustHireClient", policy =>
         policy
-            .WithOrigins(corsAllowedOrigin)
-            .WithMethods("GET", "POST", "PUT", "DELETE")
+            .SetIsOriginAllowed(origin =>
+            {
+                if (string.Equals(origin, corsAllowedOrigin, StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (string.Equals(origin, "https://trusthire-gamma.vercel.app", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                    return false;
+                if (uri.Scheme == Uri.UriSchemeHttps &&
+                    uri.Host.StartsWith("trusthire", StringComparison.OrdinalIgnoreCase) &&
+                    uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                return IsLoopbackHost(uri.Host);
+            })
+            .WithMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
             .WithHeaders("Authorization", "Content-Type")
             .WithExposedHeaders("X-Total-Count", "X-Page", "X-Page-Size"));
 });
