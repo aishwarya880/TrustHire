@@ -339,6 +339,7 @@ button.text-link { padding: 0; border: 0; background: transparent; cursor: point
 .job-warning { margin: 13px 0 0; padding: 10px 12px; border-radius: 9px; background: var(--danger-soft); color: var(--danger); font-size: 10px; line-height: 1.55; }
 .safety-card { padding: 20px; border: 1px solid #e4e3d7; border-radius: 17px; background: #f1f2e9; }
 .safety-thumb { width: 100%; height: 138px; margin-bottom: 14px; border-radius: 12px; border: 1px solid #e4dfd4; object-fit: cover; display: block; background: #fffefa; }
+.browse-jobs-thumb { height: 220px; object-position: center 48%; }
 .safety-card h3 { margin: 0 0 10px; font-size: 15px; letter-spacing: -.3px; }
 .safety-card p { margin: 0; color: #6b6d59; font-size: 11px; line-height: 1.7; }
 .safety-card .button { margin-top: 14px; }

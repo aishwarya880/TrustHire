@@ -1087,7 +1087,6 @@
     headerActive(path, anchor);
     updateHeaderActions();
     document.body.classList.toggle("dashboard-view", path.startsWith("/dashboard/"));
-    document.body.classList.toggle("inner-page-view", path !== "/");
 
     const studentTab = path.startsWith("/dashboard/student/")
       ? path.split("/")[3] || "overview"
@@ -1290,7 +1289,7 @@
       </form>
       <div id="student-jobs-actions-status" aria-live="polite"></div>
       <div class="jobs-layout"><div><p class="filter-count" id="student-jobs-count" aria-live="polite"></p><div class="jobs-results" id="student-jobs-results"></div></div>
-        <aside class="safety-card"><img class="safety-thumb" src="assets/workspace-empty.jpg" alt="" loading="lazy"><h3>Take a moment to check</h3><p>Verification is a status signal, not a guarantee. Confirm company details independently and never pay a fee to apply for a job.</p><a class="button button-secondary button-small" href="#/#safety">Read safety tips <span aria-hidden="true">→</span></a></aside>
+        <aside class="safety-card"><img class="safety-thumb browse-jobs-thumb" src="assets/browse-opportunities.jpg" alt="Magnifying glass over newspaper job listings" loading="lazy"><h3>Take a moment to check</h3><p>Verification is a status signal, not a guarantee. Confirm company details independently and never pay a fee to apply for a job.</p><a class="button button-secondary button-small" href="#/#safety">Read safety tips <span aria-hidden="true">→</span></a></aside>
       </div>
     </section>`;
   }
