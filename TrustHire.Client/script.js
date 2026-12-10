@@ -159,6 +159,7 @@
     fileCheck: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/>',
     activity: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
     layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16.5 9 5 9-5"/>',
+    sparkle: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
   };
@@ -1107,32 +1108,59 @@
   }
 
   function landingPage() {
+    const miniAvatars = `<span class="mini-avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/avatar-2.jpg" alt=""><img src="assets/avatar-3.jpg" alt=""></span>`;
+    const categories = [
+      ["Technology", "engineering", "cat-blue", "layers"],
+      ["Design", "design", "cat-sand", "sparkle"],
+      ["Marketing", "marketing", "cat-peach", "flag"],
+      ["Operations", "operations", "cat-sage", "briefcase"],
+      ["Finance", "analyst", "cat-mint", "activity"],
+      ["Remote", "remote", "cat-sky", "home"]
+    ];
     return `
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-grid">
           <div class="hero-copy">
-            <span class="eyebrow">A more thoughtful job search</span>
+            <span class="hero-pill"><b aria-hidden="true">${svgIcon("shield")}</b> Verified companies · ₹0 fee promise</span>
             <h1 id="hero-title">Find opportunities.<br>Build your future.<br><em>Stay protected.</em></h1>
-            <p>Discover genuine career opportunities with TrustHire. We help students connect with trusted recruiters and make safer career decisions.</p>
+            <p>Discover genuine career opportunities with TrustHire. We help students connect with verified recruiters and make safer career decisions.</p>
+            <form class="hero-search-bar" data-hero-search role="search">
+              <label class="hero-search-field"><span class="sr-only">Search job title or company</span><span class="hero-search-icon" aria-hidden="true">${svgIcon("search")}</span><input type="search" name="q" value="${escapeHTML(state.studentJobsSearch)}" placeholder="Job title, company, or keyword"></label>
+              <button class="button button-primary hero-search-btn" type="submit">Explore jobs <span aria-hidden="true">→</span></button>
+            </form>
             <div class="hero-actions">
-              <a class="button button-primary" href="#/jobs">Explore jobs <span aria-hidden="true">↗</span></a>
-              <a class="button button-secondary" href="#/signup">Join TrustHire <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="hero-note">
-              <div class="avatar-stack" aria-hidden="true"><span>ST</span><span>JR</span><span>AK</span></div>
-              <span>A safer search starts with asking the right questions.</span>
+              <a class="button button-secondary button-small" href="#/signup">Join TrustHire <span aria-hidden="true">→</span></a>
+              <div class="hero-note">
+                <div class="avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/avatar-2.jpg" alt=""><img src="assets/avatar-3.jpg" alt=""></div>
+                <span>Built for safer student hiring</span>
+              </div>
             </div>
           </div>
-          <div class="hero-art" role="img" aria-label="Illustration of a student reviewing verified opportunities on a laptop with TrustHire safety signals">
-            <div class="art-orbit"></div>
+          <div class="hero-art" role="img" aria-label="Smiling graduate holding a laptop surrounded by TrustHire verification signals">
+            <div class="hero-blob" aria-hidden="true"></div>
             <div class="hero-visual-frame">
-              <img class="hero-illustration" src="assets/hero-career.jpg" alt="Student reviewing verified career opportunities on a laptop" width="460" height="460">
+              <img class="hero-illustration" src="assets/hero-portrait.jpg" alt="Smiling graduate holding a laptop in a bright modern workspace" width="460" height="460">
             </div>
-            <div class="floating-card trusted"><span class="floating-check" aria-hidden="true">${svgIcon("shield")}</span><span><strong>Verification matters</strong><small>Check before you connect</small></span></div>
-            <div class="floating-card match"><span class="match-score">₹0</span><span><strong>Zero-fee promise</strong><small>Never pay to apply</small></span></div>
+            <div class="floating-card trusted">
+              <span class="floating-check" aria-hidden="true">${svgIcon("building")}</span>
+              <div><strong>Verified Companies</strong><small>Checked before approval</small>${miniAvatars}</div>
+            </div>
+            <div class="floating-card growth">
+              <span class="floating-check" aria-hidden="true">${svgIcon("shield")}</span>
+              <div><strong>₹0 Fee Policy</strong><small>Zero-fee screening</small><div class="mini-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div></div>
+            </div>
+            <div class="floating-card match">
+              <span class="floating-check" aria-hidden="true">${svgIcon("user")}</span>
+              <div><strong>Student-First</strong><small>Transparent disclosures</small>${miniAvatars}</div>
+            </div>
           </div>
         </div>
-        <div class="hero-trust-row"><p>Build your career with clarity, not pressure.</p><span class="mini-proof"><b aria-hidden="true">${svgIcon("check")}</b> Clear verification signals</span><span class="mini-proof"><b aria-hidden="true">${svgIcon("alert")}</b> Transparent fee warnings</span></div>
+        <div class="hero-categories" aria-label="Popular categories">
+          <span class="categories-label">Popular paths</span>
+          <div class="categories-row">
+            ${categories.map(([label, query, tone, icon]) => `<button class="category-chip" type="button" data-hero-category="${escapeHTML(query)}"><span class="category-icon ${tone}" aria-hidden="true">${svgIcon(icon)}</span><span><strong>${label}</strong><small>Explore roles</small></span></button>`).join("")}
+          </div>
+        </div>
       </section>
       <section class="stats-strip" aria-label="TrustHire at a glance">
         <div class="stat-item"><strong>01</strong><span>Check the company, not just the offer</span></div>
@@ -1156,7 +1184,7 @@
       <section class="section" id="safety">
         <div class="trust-panel">
           <div class="trust-visual">
-            <img class="trust-illustration" src="assets/safety-shield.jpg" alt="TrustHire verification shield and job offer inspection" width="420" height="420" loading="lazy">
+            <img class="trust-illustration" src="assets/trust-team.jpg" alt="Graduates reviewing verified job opportunities together on a laptop" width="460" height="460" loading="lazy">
             <span class="trust-chip one"><b>${svgIcon("shield")}</b> Verification is a signal</span>
             <span class="trust-chip two"><b>${svgIcon("alert")}</b> Pause at fee requests</span>
           </div>
@@ -1169,8 +1197,8 @@
       <section class="section section-soft" id="about">
         <div class="section-heading"><span class="eyebrow">Made for the next generation</span><h2>A little more confidence<br>for the road ahead.</h2><p>Students deserve a job search that respects their time, ambition, and safety. These are the principles guiding TrustHire.</p></div>
         <div class="quote-grid">
-          <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Good opportunities should be easier to evaluate, and job seekers should never feel rushed into a decision.”</blockquote><div class="quote-person"><span class="quote-avatar">ST</span><span><strong>Student-first by design</strong><small>A principle behind TrustHire</small></span></div></article>
-          <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Trust signals should help people ask better questions—not replace their own judgment.”</blockquote><div class="quote-person"><span class="quote-avatar">TH</span><span><strong>Built around transparency</strong><small>A TrustHire commitment</small></span></div></article>
+          <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Good opportunities should be easier to evaluate, and job seekers should never feel rushed into a decision.”</blockquote><div class="quote-person"><img class="quote-avatar-img" src="assets/avatar-2.jpg" alt="" loading="lazy"><span><strong>Student-first by design</strong><small>A principle behind TrustHire</small></span></div></article>
+          <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Trust signals should help people ask better questions—not replace their own judgment.”</blockquote><div class="quote-person"><img class="quote-avatar-img" src="assets/avatar-1.jpg" alt="" loading="lazy"><span><strong>Built around transparency</strong><small>A TrustHire commitment</small></span></div></article>
         </div>
       </section>
       <section class="cta-band"><div><h2>Your future is worth a careful first step.</h2><p>Explore opportunities and make room for the questions that matter.</p></div><a class="button" href="#/signup">Get started <span aria-hidden="true">↗</span></a></section>`;
@@ -1190,7 +1218,7 @@
   function authPage(mode) {
     const signup = mode === "signup";
     return `<section class="auth-shell" aria-label="${signup ? "Create your account" : "Log in"}">
-      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p><div class="auth-visual-frame"><img class="auth-illustration" src="assets/auth-journey.jpg" alt="" loading="lazy"></div></div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
+      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p><div class="auth-visual-frame"><img class="auth-illustration" src="assets/auth-student.jpg" alt="Smiling student working at a sunlit desk with a laptop" loading="lazy"></div></div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
       <div class="auth-main"><div class="auth-form-wrap">
         <span class="eyebrow">${signup ? "Join TrustHire" : "Your account"}</span>
         <h2>${signup ? "Create your account" : "Welcome back"}</h2>
@@ -2584,7 +2612,7 @@
   }
 
   function renderNotFound() {
-    main.innerHTML = `<section class="not-found"><div><img class="empty-illustration" src="assets/auth-journey.jpg" alt="" loading="lazy"><span class="eyebrow">That page wandered off</span><h1>We can’t find that page.</h1><p>The link may have changed, but there are good places to go from here.</p><a class="button button-primary" href="#/">Back to TrustHire</a></div></section>`;
+    main.innerHTML = `<section class="not-found"><div><img class="empty-illustration" src="assets/auth-student.jpg" alt="" loading="lazy"><span class="eyebrow">That page wandered off</span><h1>We can’t find that page.</h1><p>The link may have changed, but there are good places to go from here.</p><a class="button button-primary" href="#/">Back to TrustHire</a></div></section>`;
     footer.innerHTML = footerMarkup;
   }
 
@@ -2911,11 +2939,21 @@
       toast("Self-service password reset is not yet enabled. Contact an administrator for help.");
       return;
     }
+    const categoryChip = target.closest("[data-hero-category]");
+    if (categoryChip) {
+      state.studentJobsSearch = categoryChip.dataset.heroCategory || "";
+      navigate("/jobs");
+      return;
+    }
   }
 
   function handleSubmit(event) {
     const form = event.target;
-    if (form.matches("[data-auth-form]")) {
+    if (form.matches("[data-hero-search]")) {
+      event.preventDefault();
+      state.studentJobsSearch = String(form.elements.q?.value || "").trim();
+      navigate("/jobs");
+    } else if (form.matches("[data-auth-form]")) {
       event.preventDefault();
       handleAuthSubmit(form);
     } else if (form.matches("[data-student-profile]")) {
