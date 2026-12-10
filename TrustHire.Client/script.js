@@ -1087,6 +1087,7 @@
     headerActive(path, anchor);
     updateHeaderActions();
     document.body.classList.toggle("dashboard-view", path.startsWith("/dashboard/"));
+    document.body.classList.toggle("inner-page-view", path !== "/");
 
     const studentTab = path.startsWith("/dashboard/student/")
       ? path.split("/")[3] || "overview"

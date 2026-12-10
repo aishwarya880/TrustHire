@@ -26,6 +26,20 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); }
+body.inner-page-view,
+body.inner-page-view .auth-shell,
+body.inner-page-view .auth-aside,
+body.inner-page-view .dashboard-main,
+body.inner-page-view .not-found,
+body.inner-page-view .site-footer { background: #E7D4BE; }
+body.inner-page-view .dashboard-sidebar { background: #dfcbb4; border-right-color: rgba(128, 96, 68, .18); }
+body.inner-page-view .site-footer { border-top: 1px solid rgba(128, 96, 68, .16); }
+body.inner-page-view .filter-count,
+body.inner-page-view .auth-intro,
+body.inner-page-view .auth-switch,
+body.inner-page-view .form-disclaimer,
+body.inner-page-view .auth-aside-content p,
+body.inner-page-view .footer-bottom { color: #574b3e; }
 body, button, input, select, textarea { font-family: "DM Sans", sans-serif; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
