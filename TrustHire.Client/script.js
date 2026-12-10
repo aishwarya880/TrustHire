@@ -1257,8 +1257,23 @@
 
   function authPage(mode) {
     const signup = mode === "signup";
+    const signupVisual = `<div class="auth-visual-frame auth-logo-card" role="img" aria-label="TrustHire application logo">
+      <div class="auth-logo-mark-wrap">
+        <svg class="auth-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#95714f"/>
+          <rect x="7" y="14" width="4" height="10" rx="2" fill="#e8ddd0"/>
+          <rect x="14" y="8" width="4" height="16" rx="2" fill="#e8ddd0"/>
+          <rect x="21" y="12" width="4" height="12" rx="2" fill="#e8ddd0"/>
+        </svg>
+        <div class="auth-logo-lockup">
+          <span class="auth-logo-wordmark">trust<span class="brand-heavy">hire</span><i>.</i></span>
+          <small class="auth-logo-sub">Find work you can feel good about</small>
+        </div>
+      </div>
+    </div>`;
+    const loginVisual = `<div class="auth-visual-frame"><img class="auth-illustration auth-illustration-portrait" src="assets/login-team.jpg" alt="Presenter sharing company growth metrics with a team" loading="lazy"></div>`;
     return `<section class="auth-shell" aria-label="${signup ? "Create your account" : "Log in"}">
-      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p><div class="auth-visual-frame"><img class="auth-illustration ${signup ? "auth-illustration-jobs" : "auth-illustration-portrait"}" src="${signup ? "assets/signup-jobs.jpg" : "assets/login-team.jpg"}" alt="${signup ? "Magnifying glass over a newspaper jobs listing beside a fountain pen" : "Presenter sharing company growth metrics with a team"}" loading="lazy"></div></div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
+      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p>${signup ? signupVisual : loginVisual}</div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
       <div class="auth-main"><div class="auth-form-wrap">
         <span class="eyebrow">${signup ? "Join TrustHire" : "Your account"}</span>
         <h2>${signup ? "Create your account" : "Welcome back"}</h2>
