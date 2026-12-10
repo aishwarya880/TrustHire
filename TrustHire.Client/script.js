@@ -1224,7 +1224,7 @@
       <section class="section" id="safety">
         <div class="trust-panel">
           <div class="trust-visual">
-            <img class="trust-illustration" src="assets/safety-shield.jpg" alt="TrustHire verification shield and job offer inspection" width="460" height="460" loading="lazy">
+            <img class="trust-illustration" src="assets/safety-shield.jpg" alt="Magnifying glass over hiring documents highlighting Hire Me" width="460" height="460" loading="lazy">
             <span class="trust-chip one"><b>${svgIcon("shield")}</b> Verification is a signal</span>
             <span class="trust-chip two"><b>${svgIcon("alert")}</b> Pause at fee requests</span>
           </div>
