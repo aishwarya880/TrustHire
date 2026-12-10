@@ -263,7 +263,7 @@ h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -1.5px; }
 
 /* Authentication */
 .auth-shell { min-height: calc(100vh - 78px); display: grid; grid-template-columns: 1fr 1fr; background: var(--white); }
-.auth-aside { position: relative; min-height: 640px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 58px max(5vw, 35px); background: #efeee5; }
+.auth-aside { position: relative; min-height: 640px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 58px max(5vw, 35px); background: #efeee5; border-right: 2px solid var(--earth); }
 .auth-aside::before { position: absolute; right: -105px; bottom: -150px; width: 470px; height: 470px; border: 1px solid rgba(140,145,108,.3); border-radius: 50%; content: ""; }
 .auth-aside::after { position: absolute; right: -55px; bottom: -100px; width: 370px; height: 370px; border: 1px solid rgba(140,145,108,.25); border-radius: 50%; content: ""; }
 .auth-aside-content { position: relative; z-index: 1; max-width: 450px; margin: auto; }
@@ -593,7 +593,7 @@ button.text-link { padding: 0; border: 0; background: transparent; cursor: point
   .footer-links { width: 100%; justify-content: space-between; gap: 18px; }
   .footer-bottom { flex-direction: column; }
   .auth-shell { min-height: calc(100vh - 68px); grid-template-columns: 1fr; }
-  .auth-aside { min-height: 225px; padding: 31px 24px; }
+  .auth-aside { min-height: 225px; padding: 31px 24px; border-right: 0; border-bottom: 1.5px solid rgba(149, 113, 79, .35); }
   .auth-aside-content { margin: 0; }
   .auth-aside-content h1 { max-width: 540px; margin: 12px 0 9px; font-size: 35px; }
   .auth-aside-content p { max-width: 540px; margin-bottom: 0; font-size: 12px; }
