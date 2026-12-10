@@ -78,12 +78,30 @@ CREATE INDEX IF NOT EXISTS ix_job_listings_recruiter_user_id ON job_listings (re
 
 CREATE TABLE IF NOT EXISTS analysis_results (
   analysis_id SERIAL PRIMARY KEY,
-  job_id INTEGER NOT NULL REFERENCES job_listings(job_id),
+  job_id INTEGER REFERENCES job_listings(job_id),
+  student_user_id INTEGER REFERENCES users(user_id),
+  job_title VARCHAR(150),
+  company_name VARCHAR(150),
+  recruiter_email VARCHAR(150),
+  application_url VARCHAR(2048),
+  submitted_description TEXT,
   risk_score INTEGER NOT NULL,
   risk_level VARCHAR(20) NOT NULL,
+  risk_category VARCHAR(80),
+  recommendations TEXT,
   analyzed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE analysis_results ALTER COLUMN job_id DROP NOT NULL;
+ALTER TABLE analysis_results ADD COLUMN IF NOT EXISTS student_user_id INTEGER REFERENCES users(user_id);
+ALTER TABLE analysis_results ADD COLUMN IF NOT EXISTS job_title VARCHAR(150);
+ALTER TABLE analysis_results ADD COLUMN IF NOT EXISTS company_name VARCHAR(150);
+ALTER TABLE analysis_results ADD COLUMN IF NOT EXISTS recruiter_email VARCHAR(150);
+ALTER TABLE analysis_results ADD COLUMN IF NOT EXISTS application_url VARCHAR(2048);
+ALTER TABLE analysis_results ADD COLUMN IF NOT EXISTS submitted_description TEXT;
+ALTER TABLE analysis_results ADD COLUMN IF NOT EXISTS risk_category VARCHAR(80);
+ALTER TABLE analysis_results ADD COLUMN IF NOT EXISTS recommendations TEXT;
 CREATE INDEX IF NOT EXISTS ix_analysis_results_job_id ON analysis_results (job_id);
+CREATE INDEX IF NOT EXISTS ix_analysis_results_student_user_id ON analysis_results (student_user_id);
 
 CREATE TABLE IF NOT EXISTS risk_findings (
   finding_id SERIAL PRIMARY KEY,
@@ -114,13 +132,26 @@ CREATE INDEX IF NOT EXISTS ix_bookmarks_job_id ON bookmarks (job_id);
 
 CREATE TABLE IF NOT EXISTS reports (
   report_id SERIAL PRIMARY KEY,
-  job_id INTEGER NOT NULL REFERENCES job_listings(job_id),
+  job_id INTEGER REFERENCES job_listings(job_id),
   user_id INTEGER NOT NULL REFERENCES users(user_id),
+  analysis_id INTEGER REFERENCES analysis_results(analysis_id),
+  job_title VARCHAR(150),
+  company_name VARCHAR(150),
+  recruiter_email VARCHAR(150),
+  application_url VARCHAR(2048),
   reason VARCHAR(150) NOT NULL,
   description TEXT,
+  supporting_evidence TEXT,
   status VARCHAR(30) NOT NULL DEFAULT 'Pending',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE reports ALTER COLUMN job_id DROP NOT NULL;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS analysis_id INTEGER REFERENCES analysis_results(analysis_id);
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS job_title VARCHAR(150);
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS company_name VARCHAR(150);
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS recruiter_email VARCHAR(150);
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS application_url VARCHAR(2048);
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS supporting_evidence TEXT;
 CREATE INDEX IF NOT EXISTS ix_reports_job_id ON reports (job_id);
 CREATE INDEX IF NOT EXISTS ix_reports_user_id ON reports (user_id);
 `;

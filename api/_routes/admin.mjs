@@ -356,7 +356,7 @@ export async function routeAdmin(req, res, segments, adminUser, url) {
       if (search) {
         params.push(`%${search}%`);
         const p = `$${params.length}`;
-        clauses.push(`(reason ILIKE ${p} OR COALESCE(description, '') ILIKE ${p})`);
+        clauses.push(`(reason ILIKE ${p} OR COALESCE(description, '') ILIKE ${p} OR COALESCE(company_name, '') ILIKE ${p} OR COALESCE(recruiter_email, '') ILIKE ${p} OR COALESCE(job_title, '') ILIKE ${p})`);
       }
       const whereSql = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
       const countRes = await pool.query(`SELECT COUNT(*)::int AS cnt FROM reports ${whereSql}`, params);
@@ -370,10 +370,15 @@ export async function routeAdmin(req, res, segments, adminUser, url) {
         200,
         rows.map((r) => ({
           reportId: r.report_id,
-          jobId: r.job_id,
+          jobId: r.job_id ?? null,
           userId: r.user_id,
+          jobTitle: r.job_title ?? null,
+          companyName: r.company_name ?? null,
+          recruiterEmail: r.recruiter_email ?? null,
+          applicationUrl: r.application_url ?? null,
           reason: r.reason,
           description: r.description ?? null,
+          supportingEvidence: r.supporting_evidence ?? null,
           status: r.status,
           createdAt: toIso(r.created_at)
         }))
@@ -387,10 +392,15 @@ export async function routeAdmin(req, res, segments, adminUser, url) {
       const r = rows[0];
       return sendJson(res, 200, {
         reportId: r.report_id,
-        jobId: r.job_id,
+        jobId: r.job_id ?? null,
         userId: r.user_id,
+        jobTitle: r.job_title ?? null,
+        companyName: r.company_name ?? null,
+        recruiterEmail: r.recruiter_email ?? null,
+        applicationUrl: r.application_url ?? null,
         reason: r.reason,
         description: r.description ?? null,
+        supportingEvidence: r.supporting_evidence ?? null,
         status: r.status,
         createdAt: toIso(r.created_at)
       });
@@ -424,9 +434,12 @@ export async function routeAdmin(req, res, segments, adminUser, url) {
         200,
         rows.map((r) => ({
           analysisId: r.analysis_id,
-          jobId: r.job_id,
+          jobId: r.job_id ?? null,
+          jobTitle: r.job_title ?? null,
+          companyName: r.company_name ?? null,
           riskScore: r.risk_score,
           riskLevel: r.risk_level,
+          riskCategory: r.risk_category ?? null,
           analyzedAt: toIso(r.analyzed_at)
         }))
       );
@@ -439,9 +452,12 @@ export async function routeAdmin(req, res, segments, adminUser, url) {
       const r = rows[0];
       return sendJson(res, 200, {
         analysisId: r.analysis_id,
-        jobId: r.job_id,
+        jobId: r.job_id ?? null,
+        jobTitle: r.job_title ?? null,
+        companyName: r.company_name ?? null,
         riskScore: r.risk_score,
         riskLevel: r.risk_level,
+        riskCategory: r.risk_category ?? null,
         analyzedAt: toIso(r.analyzed_at)
       });
     }

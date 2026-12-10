@@ -25,7 +25,9 @@
       profile: emptyStudentResource(),
       jobs: emptyStudentResource(),
       bookmarks: emptyStudentResource(),
-      applications: emptyStudentResource()
+      applications: emptyStudentResource(),
+      analyses: emptyStudentResource(),
+      reports: emptyStudentResource()
     };
   }
 
@@ -103,6 +105,9 @@
     studentData: createStudentData(),
     studentRequestVersion: 0,
     studentPendingActions: new Set(),
+    latestStudentAnalysis: null,
+    studentAnalyzeDraft: null,
+    studentReportDraft: null,
     recruiterData: createRecruiterData(),
     recruiterRequestVersion: 0,
     recruiterPendingActions: new Set(),
@@ -239,6 +244,9 @@
     state.studentData = createStudentData();
     state.studentJobsSearch = "";
     state.studentPendingActions.clear();
+    state.latestStudentAnalysis = null;
+    state.studentAnalyzeDraft = null;
+    state.studentReportDraft = null;
   }
 
   function resetRecruiterData() {
@@ -299,6 +307,24 @@
       typeof value.jobStatus === "string";
   }
 
+  function isStudentAnalysis(value) {
+    return value && typeof value === "object" && !Array.isArray(value) &&
+      Number.isInteger(value.analysisId) &&
+      (value.jobId === null || Number.isInteger(value.jobId)) &&
+      Number.isInteger(value.riskScore) &&
+      typeof value.riskLevel === "string" &&
+      Array.isArray(value.findings) &&
+      Array.isArray(value.recommendations);
+  }
+
+  function isStudentReport(value) {
+    return value && typeof value === "object" && !Array.isArray(value) &&
+      Number.isInteger(value.reportId) &&
+      (value.jobId === null || Number.isInteger(value.jobId)) &&
+      typeof value.reason === "string" &&
+      typeof value.status === "string";
+  }
+
   function isStudentResourceResponse(key, value) {
     if (key === "profile") {
       return value && typeof value === "object" && !Array.isArray(value) &&
@@ -309,6 +335,8 @@
       return Array.isArray(value) && value.every((bookmark) =>
         bookmark && isStudentJob(bookmark.job));
     }
+    if (key === "analyses") return Array.isArray(value) && value.every(isStudentAnalysis);
+    if (key === "reports") return Array.isArray(value) && value.every(isStudentReport);
     return Array.isArray(value) && value.every((application) =>
       application && Number.isInteger(application.applicationId) &&
       typeof application.status === "string" && isStudentJob(application.job));
@@ -538,7 +566,8 @@
 
   function isAdminReport(value) {
     return value && typeof value === "object" && !Array.isArray(value) &&
-      Number.isInteger(value.reportId) && Number.isInteger(value.jobId) &&
+      Number.isInteger(value.reportId) &&
+      (value.jobId === null || Number.isInteger(value.jobId)) &&
       Number.isInteger(value.userId) && typeof value.reason === "string" &&
       (value.description === null || typeof value.description === "string") &&
       typeof value.status === "string" &&
@@ -547,7 +576,8 @@
 
   function isAdminAnalysis(value) {
     return value && typeof value === "object" && !Array.isArray(value) &&
-      Number.isInteger(value.analysisId) && Number.isInteger(value.jobId) &&
+      Number.isInteger(value.analysisId) &&
+      (value.jobId === null || Number.isInteger(value.jobId)) &&
       Number.isInteger(value.riskScore) && typeof value.riskLevel === "string" &&
       (value.analyzedAt === null || typeof value.analyzedAt === "string");
   }
@@ -957,7 +987,9 @@
       profile: "/api/student/profile",
       jobs: "/api/student/jobs",
       bookmarks: "/api/student/bookmarks",
-      applications: "/api/student/applications"
+      applications: "/api/student/applications",
+      analyses: "/api/student/analyses",
+      reports: "/api/student/reports"
     };
 
     try {
@@ -999,15 +1031,21 @@
   function studentResourcesForRoute(path, tab) {
     if (path === "/") return ["jobs", "bookmarks"];
     if (path === "/jobs") return ["jobs", "bookmarks", "applications"];
-    if (path === "/dashboard/student/overview") return ["profile", "jobs", "bookmarks", "applications"];
+    if (path === "/dashboard/student/overview") {
+      return ["profile", "jobs", "bookmarks", "applications", "analyses", "reports"];
+    }
     if (path === "/dashboard/student/saved") return ["bookmarks", "applications"];
     if (path === "/dashboard/student/applications") return ["applications"];
+    if (path === "/dashboard/student/analyze") return ["analyses", "reports"];
+    if (path === "/dashboard/student/report") return ["reports", "jobs"];
     if (path === "/dashboard/student/profile") return ["profile"];
     if (path.startsWith("/dashboard/student")) {
       if (tab === "saved") return ["bookmarks", "applications"];
       if (tab === "applications") return ["applications"];
+      if (tab === "analyze") return ["analyses", "reports"];
+      if (tab === "report") return ["reports", "jobs"];
       if (tab === "profile") return ["profile"];
-      return ["profile", "jobs", "bookmarks", "applications"];
+      return ["profile", "jobs", "bookmarks", "applications", "analyses", "reports"];
     }
     return [];
   }
@@ -1370,7 +1408,7 @@
       ${renderJobTagRow("Skills", job.skills, "skill")}
       ${job.recruiterEmail ? `<p class="job-recruiter-line">Recruiter email: <strong>${escapeHTML(job.recruiterEmail)}</strong></p>` : ""}
       ${job.hasRegistrationFee ? `<p class="job-warning" role="note"><strong>Warning: This job requires a registration fee. Exercise caution before proceeding.</strong></p>` : ""}
-      <div class="job-result-bottom"><span class="filter-count">${job.createdAt ? `Posted ${escapeHTML(formatStudentDate(job.createdAt))}` : "Approved opportunity"}</span><div><button class="button button-secondary button-small" type="button" data-student-job-details="${jobId}">View details</button>${showApply ? studentApplyButton(jobId) : ""}</div></div>
+      <div class="job-result-bottom"><span class="filter-count">${job.createdAt ? `Posted ${escapeHTML(formatStudentDate(job.createdAt))}` : "Approved opportunity"}</span><div><button class="button button-quiet button-small" type="button" data-student-analyze-job="${jobId}">Check risk</button><button class="button button-quiet button-small" type="button" data-student-report-job="${jobId}">Report</button><button class="button button-secondary button-small" type="button" data-student-job-details="${jobId}">View details</button>${showApply ? studentApplyButton(jobId) : ""}</div></div>
     </article>`;
   }
 
@@ -1456,12 +1494,12 @@
   function dashboardPage(role, tab) {
     const roleName = role === "student" ? "Student" : role === "recruiter" ? "Recruiter" : "Administrator";
     const dashboardNotice = role === "student"
-      ? "Approved jobs, your profile, saved listings, and application history are loaded from TrustHire. Other dashboard areas may remain illustrative."
+      ? "Approved jobs, risk analyses, suspicious job reports, saved opportunities, and applications are connected to TrustHire. Notifications remain illustrative."
       : role === "recruiter"
         ? "Your profile, companies, job listings, and applicant records are loaded from TrustHire. Notifications remain illustrative."
         : "Platform statistics, review queues, and read-only oversight data are loaded through the authorized Admin API.";
     const navItems = role === "student"
-      ? [["overview", "Overview", svgIcon("home")], ["saved", "Saved jobs", svgIcon("heart")], ["applications", "Applications", svgIcon("briefcase")], ["profile", "My profile", svgIcon("user")], ["notifications", "Notifications", svgIcon("bell")]]
+      ? [["overview", "Overview", svgIcon("home")], ["analyze", "Risk analyzer", svgIcon("shield")], ["report", "Report suspicious", svgIcon("flag")], ["saved", "Saved jobs", svgIcon("heart")], ["applications", "Applications", svgIcon("briefcase")], ["profile", "My profile", svgIcon("user")], ["notifications", "Notifications", svgIcon("bell")]]
       : role === "recruiter"
         ? [["overview", "Overview", svgIcon("home")], ["jobs", "Manage jobs", svgIcon("briefcase")], ["post-job", "Post a job", svgIcon("plus")], ["applicants", "Applicants", svgIcon("user")], ["company", "Company profile", svgIcon("building")], ["profile", "My profile", svgIcon("user")], ["notifications", "Notifications", svgIcon("bell")]]
         : [["overview", "Overview", svgIcon("home")], ["users", "Manage users", svgIcon("user")], ["companies", "Companies", svgIcon("building")], ["listings", "Review listings", svgIcon("fileCheck")], ["suspicious", "Suspicious jobs", svgIcon("flag")], ["reports", "Reports", svgIcon("alert")], ["analysis", "Analysis results", svgIcon("activity")], ["risks", "Risk findings", svgIcon("layers")], ["applications", "Applications", svgIcon("briefcase")]];
@@ -1474,7 +1512,7 @@
         <div class="sidebar-bottom"><a class="text-link" href="#/" data-logout>Log out →</a></div>
       </aside>
       <section class="dashboard-main"><div class="dashboard-main-inner">
-        <div class="dashboard-topbar"><div><span class="eyebrow">${roleName} workspace</span><h1>${dashboardHeading(role, tab)}</h1><p>${dashboardSubheading(role, tab)}</p></div><div class="dash-top-actions"><button class="icon-button mobile-dashboard-menu" type="button" aria-label="Open dashboard menu" aria-expanded="false">${svgIcon("menu")}</button><button class="icon-button" type="button" data-notifications aria-label="Preview notifications">${svgIcon("bell")}<span class="notification-dot"></span></button>${role === "recruiter" && tab === "overview" ? `<a class="button button-primary button-small" href="#/dashboard/recruiter/post-job">+ Post a job</a>` : ""}</div></div>
+        <div class="dashboard-topbar"><div><span class="eyebrow">${roleName} workspace</span><h1>${dashboardHeading(role, tab)}</h1><p>${dashboardSubheading(role, tab)}</p></div><div class="dash-top-actions"><button class="icon-button mobile-dashboard-menu" type="button" aria-label="Open dashboard menu" aria-expanded="false">${svgIcon("menu")}</button><button class="icon-button" type="button" data-notifications aria-label="Preview notifications">${svgIcon("bell")}<span class="notification-dot"></span></button>${role === "recruiter" && tab === "overview" ? `<a class="button button-primary button-small" href="#/dashboard/recruiter/post-job">+ Post a job</a>` : ""}${role === "student" && tab === "overview" ? `<a class="button button-primary button-small" href="#/dashboard/student/analyze">Check job risk</a>` : ""}</div></div>
         <div class="preview-banner" role="note"><span aria-hidden="true">${svgIcon("info")}</span><span><strong>${role === "student" || role === "recruiter" || role === "admin" ? `${roleName} services connected.` : "Preview only."}</strong> ${dashboardNotice}</span></div>
         ${dashboardContent(role, tab)}
       </div></section>
@@ -1483,7 +1521,7 @@
 
   function dashboardHeading(role, tab) {
     const headings = {
-      student: { overview: `Welcome back, ${state.authUser.fullName.split(/\s+/)[0]}.`, saved: "Your saved jobs", applications: "Application tracker", profile: "Your profile", notifications: "Notifications" },
+      student: { overview: `Welcome back, ${state.authUser.fullName.split(/\s+/)[0]}.`, analyze: "Job & internship risk analyzer", report: "Report a suspicious opportunity", saved: "Your saved jobs", applications: "Application tracker", profile: "Your profile", notifications: "Notifications" },
       recruiter: { overview: "Your hiring, at a glance.", jobs: "Manage your listings", "post-job": "Share an opportunity", applicants: "Applicant overview", company: "Company profile", profile: "Your profile", notifications: "Notifications" },
       admin: { overview: "Platform overview", users: "Manage users", companies: "Company review", listings: "Review job listings", suspicious: "Suspicious jobs", reports: "Reports", analysis: "Analysis results", risks: "Risk findings", applications: "Application oversight" }
     };
@@ -1491,7 +1529,11 @@
   }
 
   function dashboardSubheading(role, tab) {
-    if (role === "student") return "Your approved listings, profile, saved jobs, and applications from TrustHire.";
+    if (role === "student") {
+      if (tab === "analyze") return "Submit a job or internship description, inspect suspicious indicators, and review your risk score.";
+      if (tab === "report") return "Flag suspicious recruiters or listings with supporting evidence for admin review.";
+      return "Your risk analyses, reported jobs, saved opportunities, and applications from TrustHire.";
+    }
     if (role === "recruiter") return tab === "post-job" ? "Create or update a listing using your verified company account." : "Your recruiter account data is connected to TrustHire.";
     return "Admin workspace · Authorized review and oversight tools.";
   }
@@ -1506,7 +1548,145 @@
     return `<div class="dashboard-stats">${items.map(([label, value, note]) => `<article class="dashboard-stat"><span>${label}</span><strong>${value}</strong><small>${note}</small></article>`).join("")}</div>`;
   }
 
+  function riskTone(level) {
+    const normalized = String(level || "").toLowerCase();
+    if (normalized === "high") return "high";
+    if (normalized === "medium") return "medium";
+    return "low";
+  }
+
+  function studentRiskBadge(analysis) {
+    const tone = riskTone(analysis.riskLevel);
+    const label = analysis.riskCategory || `${analysis.riskLevel} Risk`;
+    return `<span class="risk-badge ${tone}">${escapeHTML(label)} (${escapeHTML(analysis.riskScore)}/100)</span>`;
+  }
+
+  function studentRiskReportCard(analysis, options = {}) {
+    if (!analysis) return "";
+    const tone = riskTone(analysis.riskLevel);
+    const score = Math.max(0, Math.min(100, Number(analysis.riskScore) || 0));
+    const findingsMarkup = analysis.findings.length
+      ? `<ul class="risk-findings-list">${analysis.findings.map((finding) => `<li class="risk-finding-item"><div><strong>${escapeHTML(finding.ruleName)}</strong><span>${escapeHTML(finding.explanation)}</span></div><span class="risk-points-pill">+${escapeHTML(finding.points)} pts</span></li>`).join("")}</ul>`
+      : `<div class="empty-state"><strong>No suspicious patterns detected.</strong>No automated red-flag indicators were triggered in the submitted listing details.</div>`;
+    const trustSignals = Array.isArray(analysis.trustSignals) && analysis.trustSignals.length
+      ? `<h4 class="risk-section-title">Positive trust signals</h4><ul class="risk-rec-list">${analysis.trustSignals.map((signal) => `<li class="risk-trust-item">${escapeHTML(signal)}</li>`).join("")}</ul>`
+      : "";
+    const recommendations = Array.isArray(analysis.recommendations) && analysis.recommendations.length
+      ? `<h4 class="risk-section-title">Safety recommendations</h4><ul class="risk-rec-list">${analysis.recommendations.map((rec) => `<li class="risk-rec-item">${escapeHTML(rec)}</li>`).join("")}</ul>`
+      : "";
+
+    return `<section class="risk-report-card" aria-label="Risk Analysis Report">
+      <div class="risk-report-header">
+        <div>
+          <span class="eyebrow">Risk analysis report · #${escapeHTML(analysis.analysisId)}</span>
+          <h3 style="margin:6px 0 3px;font-size:18px;letter-spacing:-.5px">${escapeHTML(analysis.jobTitle || "Submitted Opportunity")}</h3>
+          <p class="filter-count" style="margin:0">${escapeHTML(analysis.companyName || "Company not specified")}${analysis.recruiterEmail ? ` · ${escapeHTML(analysis.recruiterEmail)}` : ""}${analysis.analyzedAt ? ` · Analyzed ${escapeHTML(formatStudentDate(analysis.analyzedAt))}` : ""}</p>
+        </div>
+        ${studentRiskBadge(analysis)}
+      </div>
+      <div class="risk-score-box" style="margin-top:14px">
+        <span class="risk-score-value">${escapeHTML(score)}</span>
+        <span class="risk-score-max">/ 100 Risk Score</span>
+      </div>
+      <div class="risk-meter" role="progressbar" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100" aria-label="Risk score ${score} out of 100">
+        <div class="risk-meter-fill ${tone}" style="width:${Math.max(4, score)}%"></div>
+      </div>
+      <h4 class="risk-section-title">Suspicious indicators & reasons behind the score</h4>
+      ${findingsMarkup}
+      ${trustSignals}
+      ${recommendations}
+      ${options.hideReportAction ? "" : `<div class="recruiter-inline-actions" style="margin-top:16px"><button class="button button-danger button-small" type="button" data-student-report-analysis="${analysis.analysisId}">Report this suspicious opportunity</button></div>`}
+    </section>`;
+  }
+
+  function studentAnalyzeContent() {
+    const analyses = state.studentData.analyses;
+    const draft = state.studentAnalyzeDraft || {};
+    const pending = state.studentPendingActions.has("analyze");
+    const activeReport = state.latestStudentAnalysis || (analyses.status === "loaded" && analyses.data[0]) || null;
+
+    const historyMarkup = analyses.status !== "loaded"
+      ? studentResourceMessage("analyses", "previous risk analyses")
+      : analyses.data.length
+        ? `<div class="listing-stack">${analyses.data.map((item) => `<article class="listing-row"><span><strong>${escapeHTML(item.jobTitle || "Submitted Opportunity")} · Score ${escapeHTML(item.riskScore)}/100</strong><small>${escapeHTML(item.companyName || "External submission")}${item.recruiterEmail ? ` · ${escapeHTML(item.recruiterEmail)}` : ""} · ${item.findings.length} ${item.findings.length === 1 ? "indicator" : "indicators"} · ${escapeHTML(formatStudentDate(item.analyzedAt))}</small></span><span class="table-actions">${studentRiskBadge(item)}<button class="button button-secondary button-small" type="button" data-student-view-analysis="${item.analysisId}">View report</button><button class="button button-danger button-small" type="button" data-student-report-analysis="${item.analysisId}">Report</button></span></article>`).join("")}</div>`
+        : `<div class="empty-state"><strong>No analyses yet.</strong>Submit a job or internship description above to generate your first Risk Analysis Report.</div>`;
+
+    return `<div class="dash-panel">
+        <div class="panel-heading"><h2>Submit a job or internship to analyze</h2><span class="status-badge">Detection Engine</span></div>
+        <p class="filter-count">Paste a job description, company name, recruiter email, and application link. TrustHire checks upfront fees, WhatsApp/Telegram contact traps, free email domains, shortened links, and unrealistic salary claims.</p>
+        <div class="analyzer-sample-bar">
+          <span class="filter-count">Quick test:</span>
+          <button class="button button-secondary button-small" type="button" data-analyze-sample="suspicious">Load suspicious sample</button>
+          <button class="button button-secondary button-small" type="button" data-analyze-sample="safe">Load trustworthy sample</button>
+        </div>
+        <form class="dashboard-form" id="student-analyze-form" novalidate>
+          <div class="field"><label for="analyze-job-title">Job or internship title</label><input id="analyze-job-title" name="jobTitle" type="text" maxlength="150" value="${escapeHTML(draft.jobTitle || "")}" placeholder="e.g. Remote Data Entry Intern"></div>
+          <div class="field"><label for="analyze-company-name">Company name</label><input id="analyze-company-name" name="companyName" type="text" maxlength="150" value="${escapeHTML(draft.companyName || "")}" placeholder="e.g. Apex Career Hub"></div>
+          <div class="field"><label for="analyze-recruiter-email">Recruiter email</label><input id="analyze-recruiter-email" name="recruiterEmail" type="email" maxlength="150" value="${escapeHTML(draft.recruiterEmail || "")}" placeholder="e.g. hr@company.com"></div>
+          <div class="field"><label for="analyze-app-url">Application link</label><input id="analyze-app-url" name="applicationUrl" type="url" maxlength="2048" value="${escapeHTML(draft.applicationUrl || "")}" placeholder="https://example.com/apply"></div>
+          <div class="field full"><label for="analyze-description">Job or internship description</label><textarea id="analyze-description" name="description" required placeholder="Paste the full message, email, WhatsApp forward, or job posting text here...">${escapeHTML(draft.description || "")}</textarea></div>
+          <div class="field"><label for="analyze-salary">Mentioned salary in INR/month (optional)</label><input id="analyze-salary" name="salary" type="number" min="0" step="any" value="${draft.salary ?? ""}" placeholder="e.g. 35000"></div>
+          <div class="field" style="align-self:end"><label class="check-label"><input type="checkbox" name="hasRegistrationFee" ${draft.hasRegistrationFee ? "checked" : ""}> Asks for a registration or training fee</label></div>
+          <p class="form-message field full" role="alert"></p>
+          <div class="form-actions"><button class="button button-primary" type="submit" ${pending ? "disabled" : ""}>${pending ? "Analyzing…" : "Analyze opportunity →"}</button></div>
+        </form>
+        ${activeReport ? studentRiskReportCard(activeReport) : ""}
+      </div>
+      <div class="dash-panel">
+        <div class="panel-heading"><h2>Previously analyzed opportunities</h2><span class="status-badge">${analyses.status === "loaded" ? `${analyses.data.length} saved` : "—"}</span></div>
+        ${historyMarkup}
+      </div>`;
+  }
+
+  function studentReportContent() {
+    const reports = state.studentData.reports;
+    const jobsResource = state.studentData.jobs;
+    const draft = state.studentReportDraft || {};
+    const pending = state.studentPendingActions.has("report");
+    const reasonOptions = [
+      "Upfront registration or training fee",
+      "Fake recruiter or company impersonation",
+      "WhatsApp / Telegram informal hiring request",
+      "Sensitive Aadhaar / PAN / bank info requested",
+      "Unrealistic pay or copy-paste scam",
+      "Suspicious or shortened application link",
+      "Other suspicious activity"
+    ];
+    const jobSelectOptions = jobsResource.status === "loaded" && jobsResource.data.length
+      ? `<option value="">External or unlisted opportunity (not on TrustHire)</option>${jobsResource.data.map((j) => `<option value="${j.jobId}" ${Number(draft.jobId) === j.jobId ? "selected" : ""}>Job #${j.jobId} · ${escapeHTML(j.jobTitle)} (${escapeHTML(j.companyName || "Unknown")})</option>`).join("")}`
+      : `<option value="">External or unlisted opportunity</option>`;
+
+    const historyMarkup = reports.status !== "loaded"
+      ? studentResourceMessage("reports", "reported opportunities")
+      : reports.data.length
+        ? `<div class="listing-stack">${reports.data.map((rep) => `<article class="listing-row"><span><strong>${escapeHTML(rep.jobTitle || rep.companyName || (rep.jobId ? `Job #${rep.jobId}` : "Reported opportunity"))} · ${escapeHTML(rep.reason)}</strong><small>${escapeHTML(rep.companyName || "Company not listed")}${rep.recruiterEmail ? ` · ${escapeHTML(rep.recruiterEmail)}` : ""}${rep.jobId ? ` · Job #${rep.jobId}` : " · External report"} · Reported ${escapeHTML(formatStudentDate(rep.createdAt))}</small>${rep.supportingEvidence || rep.description ? `<small>${escapeHTML(truncateJobText(rep.supportingEvidence || rep.description, 150))}</small>` : ""}</span><span class="table-actions"><span class="status-badge pending">${escapeHTML(rep.status)}</span></span></article>`).join("")}</div>`
+        : `<div class="empty-state"><strong>No reports submitted yet.</strong>Reports you file for suspicious recruiters or job listings will appear here.</div>`;
+
+    return `<div class="dash-panel">
+        <div class="panel-heading"><h2>Report a suspicious job or recruiter</h2><span class="status-badge pending">Safety Desk</span></div>
+        <p class="filter-count">Report any platform listing or external job/recruiter asking for fees, sensitive documents, or suspicious communication. Admins review all submitted evidence.</p>
+        <form class="dashboard-form" id="student-report-form" novalidate>
+          ${draft.analysisId ? `<input type="hidden" name="analysisId" value="${escapeHTML(draft.analysisId)}">` : ""}
+          <div class="field full"><label for="report-job-select">TrustHire job listing (optional)</label><select id="report-job-select" name="jobId">${jobSelectOptions}</select></div>
+          <div class="field"><label for="report-job-title">Job or internship title</label><input id="report-job-title" name="jobTitle" type="text" maxlength="150" value="${escapeHTML(draft.jobTitle || "")}" placeholder="e.g. Remote Onboarding Executive"></div>
+          <div class="field"><label for="report-company-name">Company name</label><input id="report-company-name" name="companyName" type="text" maxlength="150" value="${escapeHTML(draft.companyName || "")}" placeholder="e.g. Apex Career Hub"></div>
+          <div class="field"><label for="report-recruiter-email">Recruiter email ID</label><input id="report-recruiter-email" name="recruiterEmail" type="email" maxlength="150" value="${escapeHTML(draft.recruiterEmail || "")}" placeholder="suspicious-hr@gmail.com"></div>
+          <div class="field"><label for="report-app-url">Application link</label><input id="report-app-url" name="applicationUrl" type="url" maxlength="2048" value="${escapeHTML(draft.applicationUrl || "")}" placeholder="https://example.com/apply"></div>
+          <div class="field full"><label for="report-reason">Reason for reporting</label><select id="report-reason" name="reason" required>${reasonOptions.map((r) => `<option value="${escapeHTML(r)}" ${draft.reason === r ? "selected" : ""}>${escapeHTML(r)}</option>`).join("")}</select></div>
+          <div class="field full"><label for="report-evidence">Supporting information & evidence</label><textarea id="report-evidence" name="supportingEvidence" required placeholder="Describe what happened (e.g., asked for ₹999 UPI training deposit on WhatsApp, sent fake offer letter)...">${escapeHTML(draft.supportingEvidence || "")}</textarea></div>
+          <p class="form-message field full" role="alert"></p>
+          <div class="form-actions"><button class="button button-danger" type="submit" ${pending ? "disabled" : ""}>${pending ? "Submitting…" : "Submit suspicious report"}</button><a class="button button-secondary" href="#/dashboard/student/analyze">Back to risk analyzer</a></div>
+        </form>
+      </div>
+      <div class="dash-panel">
+        <div class="panel-heading"><h2>Your reported opportunities</h2><span class="status-badge">${reports.status === "loaded" ? `${reports.data.length} submitted` : "—"}</span></div>
+        ${historyMarkup}
+      </div>`;
+  }
+
   function studentContent(tab) {
+    if (tab === "analyze") return studentAnalyzeContent();
+    if (tab === "report") return studentReportContent();
     if (tab === "saved") {
       const bookmarks = state.studentData.bookmarks;
       if (bookmarks.status !== "loaded") return studentResourceMessage("bookmarks", "saved jobs");
@@ -1518,31 +1698,45 @@
     const jobsResource = state.studentData.jobs;
     const bookmarksResource = state.studentData.bookmarks;
     const applicationsResource = state.studentData.applications;
+    const analysesResource = state.studentData.analyses;
+    const reportsResource = state.studentData.reports;
     const resourceCount = (resource) => resource.status === "loaded" ? String(resource.data.length) : "—";
     const profileResource = state.studentData.profile;
     const profileMarkup = profileResource.status === "loaded"
-      ? `<strong>${escapeHTML(profileResource.data.fullName)}</strong><small>${escapeHTML(profileResource.data.email)}</small>`
+      ? `<div class="dash-profile-summary"><strong>${escapeHTML(profileResource.data.fullName)}</strong><small>${escapeHTML(profileResource.data.email)}</small></div>`
       : studentResourceMessage("profile", "profile information");
-    const recentApplication = applicationsResource.status === "loaded" ? applicationsResource.data[0] : null;
-    const recentActivity = applicationsResource.status !== "loaded"
-      ? studentResourceMessage("applications", "application history")
-      : recentApplication
-        ? `<div class="application-row"><span><strong>${escapeHTML(recentApplication.job.jobTitle)}</strong><small>${escapeHTML(recentApplication.job.companyName || "Company information unavailable")} · ${escapeHTML(formatStudentDate(recentApplication.appliedAt))}</small></span><span class="status-badge">${escapeHTML(recentApplication.status)}</span></div>`
-        : `<div class="empty-state"><strong>No applications yet.</strong>Your submitted applications will appear here.</div>`;
+    const recentAnalysesMarkup = analysesResource.status !== "loaded"
+      ? studentResourceMessage("analyses", "analyzed jobs")
+      : analysesResource.data.length
+        ? `<div class="listing-stack">${analysesResource.data.slice(0, 3).map((item) => `<div class="listing-row"><span><strong>${escapeHTML(item.jobTitle || "Submitted opportunity")} · Score ${escapeHTML(item.riskScore)}/100</strong><small>${escapeHTML(item.companyName || "External check")} · ${escapeHTML(formatStudentDate(item.analyzedAt))}</small></span><span class="table-actions">${studentRiskBadge(item)}<button class="button button-secondary button-small" type="button" data-student-view-analysis="${item.analysisId}">Report</button></span></div>`).join("")}</div>`
+        : `<div class="empty-state"><strong>No analyses yet.</strong>Paste a job description in <a href="#/dashboard/student/analyze">Risk analyzer</a> to inspect risk indicators.</div>`;
+    const recentReportsMarkup = reportsResource.status !== "loaded"
+      ? studentResourceMessage("reports", "reported opportunities")
+      : reportsResource.data.length
+        ? `<div class="listing-stack">${reportsResource.data.slice(0, 3).map((rep) => `<div class="application-row"><span><strong>${escapeHTML(rep.jobTitle || rep.companyName || "Reported job")}</strong><small>${escapeHTML(rep.reason)} · ${escapeHTML(formatStudentDate(rep.createdAt))}</small></span><span class="status-badge pending">${escapeHTML(rep.status)}</span></div>`).join("")}</div>`
+        : `<div class="empty-state"><strong>No reported opportunities.</strong>Flag any suspicious recruiter from <a href="#/dashboard/student/report">Report suspicious</a>.</div>`;
+    const recentSavedMarkup = bookmarksResource.status !== "loaded"
+      ? studentResourceMessage("bookmarks", "saved opportunities")
+      : bookmarksResource.data.length
+        ? `<div class="listing-stack">${bookmarksResource.data.slice(0, 3).map((b) => `<div class="application-row"><span><strong>${escapeHTML(b.job.jobTitle)}</strong><small>${escapeHTML(b.job.companyName || "Company unavailable")}</small></span><button class="button button-secondary button-small" type="button" data-student-job-details="${b.job.jobId}">View</button></div>`).join("")}</div>`
+        : `<div class="empty-state"><strong>No saved opportunities yet.</strong>Bookmark jobs while browsing.</div>`;
     const jobsMarkup = jobsResource.status !== "loaded"
       ? studentResourceMessage("jobs", "approved opportunities")
       : jobsResource.data.length
-        ? `<div class="jobs-results">${jobsResource.data.slice(0, 3).map((job) => studentJobCard(job)).join("")}</div>`
+        ? `<div class="jobs-results">${jobsResource.data.slice(0, 2).map((job) => studentJobCard(job)).join("")}</div>`
         : `<div class="empty-state"><strong>No approved listings are available right now.</strong>Please check again later.</div>`;
-    const bookmarksNotice = bookmarksResource.status === "loading" || bookmarksResource.status === "error"
-      ? studentResourceMessage("bookmarks", "saved jobs")
-      : "";
 
-    return `${stats([["Approved listings", resourceCount(jobsResource), "From TrustHire"], ["Saved jobs", resourceCount(bookmarksResource), "In your account"], ["Applications", resourceCount(applicationsResource), "In your history"]])}${bookmarksNotice}
-      <div class="dashboard-columns"><div><div class="dash-panel"><div class="panel-heading"><h2>Approved opportunities</h2><a href="#/jobs">Browse all →</a></div>${jobsMarkup}</div></div>
-      <div><div class="dash-panel"><div class="panel-heading"><h2>Your profile</h2><a href="#/dashboard/student/profile">Edit profile →</a></div>${profileMarkup}</div>
-      <div class="dash-panel"><div class="panel-heading"><h3>Recent applications</h3><a href="#/dashboard/student/applications">View all</a></div>${recentActivity}</div>
-      <div class="safety-card"><img class="safety-thumb" src="assets/workspace-empty.jpg" alt="" loading="lazy"><h3>Before you apply</h3><p>Review the company’s actual verification status and any fee disclosure. Verify details independently before sharing information.</p><a class="button button-secondary button-small" href="#/#safety">Safety guide →</a></div></div></div>`;
+    return `${stats([["Approved listings", resourceCount(jobsResource), "From TrustHire"], ["Analyzed jobs", resourceCount(analysesResource), "With risk scores"], ["Reported jobs", resourceCount(reportsResource), "Safety reports"], ["Saved opportunities", resourceCount(bookmarksResource), "Bookmarked by you"]])}
+      <div class="dashboard-columns"><div>
+        <div class="dash-panel"><div class="panel-heading"><h2>Previously analyzed jobs & risk scores</h2><a href="#/dashboard/student/analyze">Analyze another →</a></div>${recentAnalysesMarkup}</div>
+        <div class="dash-panel"><div class="panel-heading"><h2>Approved opportunities</h2><a href="#/jobs">Browse all →</a></div>${jobsMarkup}</div>
+      </div>
+      <div>
+        <div class="dash-panel"><div class="panel-heading"><h2>Your profile</h2><a href="#/dashboard/student/profile">Edit profile →</a></div>${profileMarkup}</div>
+        <div class="dash-panel"><div class="panel-heading"><h3>Reported opportunities</h3><a href="#/dashboard/student/report">Manage / File →</a></div>${recentReportsMarkup}</div>
+        <div class="dash-panel"><div class="panel-heading"><h3>Saved opportunities</h3><a href="#/dashboard/student/saved">View all →</a></div>${recentSavedMarkup}</div>
+        <div class="safety-card"><img class="safety-thumb" src="assets/workspace-empty.jpg" alt="" loading="lazy"><h3>Before you apply</h3><p>Use the Risk analyzer to inspect job descriptions, recruiter emails, and application links before sharing documents or attending interviews.</p><a class="button button-primary button-small" href="#/dashboard/student/analyze">Open risk analyzer →</a></div>
+      </div></div>`;
   }
 
   function studentApplicationsContent() {
@@ -1727,6 +1921,320 @@
     }
   }
 
+  function showStudentAnalysisModal(analysisId) {
+    const list = state.studentData.analyses.status === "loaded" ? state.studentData.analyses.data : [];
+    const item = list.find((a) => a.analysisId === Number(analysisId)) ||
+      (state.latestStudentAnalysis?.analysisId === Number(analysisId) ? state.latestStudentAnalysis : null);
+    if (!item) return;
+    document.querySelectorAll(".modal-backdrop").forEach((m) => m.remove());
+    const modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="student-analysis-modal-title">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close analysis report">×</button>
+      <div id="student-analysis-modal-title">${studentRiskReportCard(item)}</div>
+    </section>`;
+    document.body.append(modal);
+    modal.querySelector(".modal-close").focus();
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal || event.target.closest("[data-close-modal]")) modal.remove();
+    });
+  }
+
+  function prefillAnalyzeSample(kind) {
+    if (kind === "suspicious") {
+      state.studentAnalyzeDraft = {
+        jobTitle: "Remote Data Entry & Onboarding Executive",
+        companyName: "QuickEarn Solutions",
+        recruiterEmail: "quickhiring2026@gmail.com",
+        applicationUrl: "https://bit.ly/quick-join-2026",
+        salary: "85000",
+        hasRegistrationFee: true,
+        description:
+          "Urgent bulk hiring! Direct joining with no interview required. Earn 5000 per day copy-paste work from home. Contact HR immediately on WhatsApp or Telegram. Refundable security deposit and registration fee of Rs 999 via UPI is required before onboarding along with Aadhaar and bank account details."
+      };
+    } else {
+      state.studentAnalyzeDraft = {
+        jobTitle: "Software Engineer Intern",
+        companyName: "PayVeda FinTech Pvt. Ltd.",
+        recruiterEmail: "talent@payveda.in",
+        applicationUrl: "https://payveda.in/careers/intern",
+        salary: "35000",
+        hasRegistrationFee: false,
+        description:
+          "Collaborate with backend engineers on Java Spring Boot APIs, PostgreSQL schema design, and automated JUnit testing. Selection involves a technical assignment followed by two video interviews with the engineering team."
+      };
+    }
+    state.latestStudentAnalysis = null;
+    render();
+  }
+
+  async function submitStudentAnalysis(form) {
+    const formData = new FormData(form);
+    const jobTitle = String(formData.get("jobTitle") || "").trim();
+    const companyName = String(formData.get("companyName") || "").trim();
+    const recruiterEmail = String(formData.get("recruiterEmail") || "").trim();
+    const applicationUrl = String(formData.get("applicationUrl") || "").trim();
+    const description = String(formData.get("description") || "").trim();
+    const salaryRaw = String(formData.get("salary") || "").trim();
+    const hasRegistrationFee = formData.get("hasRegistrationFee") === "on";
+
+    state.studentAnalyzeDraft = {
+      jobTitle,
+      companyName,
+      recruiterEmail,
+      applicationUrl,
+      salary: salaryRaw,
+      hasRegistrationFee,
+      description
+    };
+
+    const message = form.querySelector(".form-message");
+    if (!description || description.length < 15) {
+      message.textContent = "Paste a job or internship description (at least 15 characters).";
+      message.classList.add("visible");
+      message.classList.remove("info");
+      form.querySelector("#analyze-description")?.focus();
+      return;
+    }
+    if (applicationUrl && !isHttpUrl(applicationUrl)) {
+      message.textContent = "Enter a valid HTTP or HTTPS application link.";
+      message.classList.add("visible");
+      message.classList.remove("info");
+      form.querySelector("#analyze-app-url")?.focus();
+      return;
+    }
+
+    if (state.studentPendingActions.has("analyze")) return;
+    state.studentPendingActions.add("analyze");
+    const submitBtn = form.querySelector('[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Analyzing…";
+    const requestVersion = state.studentRequestVersion;
+
+    try {
+      const payload = {
+        jobTitle: jobTitle || null,
+        companyName: companyName || null,
+        recruiterEmail: recruiterEmail || null,
+        applicationUrl: applicationUrl || null,
+        description,
+        salary: salaryRaw ? Number(salaryRaw) : null,
+        hasRegistrationFee
+      };
+      const report = await window.TrustHireApi.post("/api/student/analyze", payload);
+      if (!isStudentAnalysis(report)) {
+        throw new Error("The risk analysis endpoint returned an unexpected format.");
+      }
+      if (requestVersion !== state.studentRequestVersion) return;
+      state.latestStudentAnalysis = report;
+      if (state.studentData.analyses.status === "loaded") {
+        state.studentData.analyses.data = [
+          report,
+          ...state.studentData.analyses.data.filter((item) => item.analysisId !== report.analysisId)
+        ];
+      } else {
+        state.studentData.analyses = { status: "loaded", data: [report], error: "" };
+      }
+      state.studentPendingActions.delete("analyze");
+      render();
+      toast(`Risk analysis complete: ${report.riskScore}/100 (${report.riskLevel} Risk).`);
+    } catch (error) {
+      if (requestVersion !== state.studentRequestVersion) return;
+      if (error?.status === 401) {
+        expireStudentSession();
+        return;
+      }
+      message.textContent = error?.message || "Unable to analyze this opportunity.";
+      message.classList.add("visible");
+      message.classList.remove("info");
+    } finally {
+      state.studentPendingActions.delete("analyze");
+      if (submitBtn.isConnected) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Analyze opportunity →";
+      }
+    }
+  }
+
+  async function runQuickJobRiskCheck(jobId) {
+    const numericId = Number(jobId);
+    if (!Number.isInteger(numericId) || numericId < 1 || state.authUser?.role !== "Student") return;
+    if (state.studentPendingActions.has(`analyze:${numericId}`)) return;
+    state.studentPendingActions.add(`analyze:${numericId}`);
+    const requestVersion = state.studentRequestVersion;
+    try {
+      const report = await window.TrustHireApi.post("/api/student/analyze", { jobId: numericId });
+      if (!isStudentAnalysis(report)) {
+        throw new Error("The risk analysis endpoint returned an unexpected format.");
+      }
+      if (requestVersion !== state.studentRequestVersion) return;
+      state.latestStudentAnalysis = report;
+      if (state.studentData.analyses.status === "loaded") {
+        state.studentData.analyses.data = [
+          report,
+          ...state.studentData.analyses.data.filter((item) => item.analysisId !== report.analysisId)
+        ];
+      } else {
+        state.studentData.analyses = { status: "loaded", data: [report], error: "" };
+      }
+      showStudentAnalysisModal(report.analysisId);
+      toast(`Job #${numericId} analyzed: ${report.riskScore}/100 (${report.riskLevel} Risk).`);
+    } catch (error) {
+      if (requestVersion !== state.studentRequestVersion) return;
+      if (error?.status === 401) {
+        expireStudentSession();
+        return;
+      }
+      toast(error?.message || "Unable to analyze this listing.");
+    } finally {
+      state.studentPendingActions.delete(`analyze:${numericId}`);
+    }
+  }
+
+  function startReportFromAnalysis(analysisId) {
+    const list = state.studentData.analyses.status === "loaded" ? state.studentData.analyses.data : [];
+    const item = list.find((a) => a.analysisId === Number(analysisId)) ||
+      (state.latestStudentAnalysis?.analysisId === Number(analysisId) ? state.latestStudentAnalysis : null);
+    if (!item) return;
+    const summaryReasons = item.findings.map((f) => `${f.ruleName} (+${f.points}): ${f.explanation}`).join("\n");
+    state.studentReportDraft = {
+      analysisId: item.analysisId,
+      jobId: item.jobId || "",
+      jobTitle: item.jobTitle || "",
+      companyName: item.companyName || "",
+      recruiterEmail: item.recruiterEmail || "",
+      applicationUrl: item.applicationUrl || "",
+      reason: item.findings[0]?.ruleName?.includes("Fee")
+        ? "Upfront registration or training fee"
+        : item.findings[0]?.ruleName?.includes("Messaging")
+          ? "WhatsApp / Telegram informal hiring request"
+          : "Other suspicious activity",
+      supportingEvidence: summaryReasons
+        ? `Risk Score ${item.riskScore}/100 (${item.riskCategory}). Triggered indicators:\n${summaryReasons}`
+        : `Analyzed opportunity (Risk Score ${item.riskScore}/100).`
+    };
+    document.querySelectorAll(".modal-backdrop").forEach((m) => m.remove());
+    navigate("/dashboard/student/report");
+  }
+
+  function startReportFromJob(jobId) {
+    const jobs = state.studentData.jobs.status === "loaded" ? state.studentData.jobs.data : [];
+    const job = jobs.find((j) => j.jobId === Number(jobId));
+    state.studentReportDraft = job
+      ? {
+          jobId: job.jobId,
+          jobTitle: job.jobTitle,
+          companyName: job.companyName || "",
+          recruiterEmail: job.recruiterEmail || "",
+          applicationUrl: job.applicationUrl || "",
+          reason: job.hasRegistrationFee ? "Upfront registration or training fee" : "Other suspicious activity",
+          supportingEvidence: ""
+        }
+      : { jobId: Number(jobId) || "" };
+    document.querySelectorAll(".modal-backdrop").forEach((m) => m.remove());
+    navigate("/dashboard/student/report");
+  }
+
+  async function submitStudentReport(form) {
+    const formData = new FormData(form);
+    const jobIdRaw = String(formData.get("jobId") || "").trim();
+    const analysisIdRaw = String(formData.get("analysisId") || "").trim();
+    const jobTitle = String(formData.get("jobTitle") || "").trim();
+    const companyName = String(formData.get("companyName") || "").trim();
+    const recruiterEmail = String(formData.get("recruiterEmail") || "").trim();
+    const applicationUrl = String(formData.get("applicationUrl") || "").trim();
+    const reason = String(formData.get("reason") || "").trim();
+    const supportingEvidence = String(formData.get("supportingEvidence") || "").trim();
+
+    state.studentReportDraft = {
+      jobId: jobIdRaw,
+      analysisId: analysisIdRaw,
+      jobTitle,
+      companyName,
+      recruiterEmail,
+      applicationUrl,
+      reason,
+      supportingEvidence
+    };
+
+    const message = form.querySelector(".form-message");
+    if (!reason) {
+      message.textContent = "Choose a reason for your report.";
+      message.classList.add("visible");
+      message.classList.remove("info");
+      return;
+    }
+    if (!jobIdRaw && !companyName && !recruiterEmail && !applicationUrl && !jobTitle) {
+      message.textContent = "Provide a job listing ID, company name, recruiter email, or application link.";
+      message.classList.add("visible");
+      message.classList.remove("info");
+      return;
+    }
+    if (!supportingEvidence) {
+      message.textContent = "Provide supporting details about what made this opportunity suspicious.";
+      message.classList.add("visible");
+      message.classList.remove("info");
+      form.querySelector("#report-evidence")?.focus();
+      return;
+    }
+    if (applicationUrl && !isHttpUrl(applicationUrl)) {
+      message.textContent = "Enter a valid HTTP or HTTPS application link.";
+      message.classList.add("visible");
+      message.classList.remove("info");
+      return;
+    }
+
+    if (state.studentPendingActions.has("report")) return;
+    state.studentPendingActions.add("report");
+    const submitBtn = form.querySelector('[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
+    const requestVersion = state.studentRequestVersion;
+
+    try {
+      const payload = {
+        jobId: jobIdRaw ? Number(jobIdRaw) : null,
+        analysisId: analysisIdRaw ? Number(analysisIdRaw) : null,
+        jobTitle: jobTitle || null,
+        companyName: companyName || null,
+        recruiterEmail: recruiterEmail || null,
+        applicationUrl: applicationUrl || null,
+        reason,
+        supportingEvidence,
+        description: supportingEvidence
+      };
+      const created = await window.TrustHireApi.post("/api/student/reports", payload);
+      if (!isStudentReport(created)) {
+        throw new Error("The report endpoint returned an unexpected format.");
+      }
+      if (requestVersion !== state.studentRequestVersion) return;
+      state.studentReportDraft = null;
+      if (state.studentData.reports.status === "loaded") {
+        state.studentData.reports.data = [created, ...state.studentData.reports.data];
+      } else {
+        state.studentData.reports = { status: "loaded", data: [created], error: "" };
+      }
+      state.studentPendingActions.delete("report");
+      render();
+      toast("Report submitted. Thank you for helping keep TrustHire safe.");
+    } catch (error) {
+      if (requestVersion !== state.studentRequestVersion) return;
+      if (error?.status === 401) {
+        expireStudentSession();
+        return;
+      }
+      message.textContent = error?.message || "Unable to submit your report.";
+      message.classList.add("visible");
+      message.classList.remove("info");
+    } finally {
+      state.studentPendingActions.delete("report");
+      if (submitBtn.isConnected) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit suspicious report";
+      }
+    }
+  }
+
   function studentJobDetailsMarkup(job) {
     const tile = (label, value) => `<div class="info-tile"><span>${label}</span><strong>${value}</strong></div>`;
     return `<span class="eyebrow">Approved opportunity · Job #${escapeHTML(job.jobId)}</span>
@@ -1748,7 +2256,7 @@
       ${renderJobTagRow("Skills", job.skills, "skill")}
       <div class="job-detail-section"><h3>About this role</h3><p>${escapeHTML(job.description)}</p></div>
       <div id="student-job-action-status">${state.studentData.applications.status === "error" ? `<div class="preview-banner" role="alert"><span>ⓘ</span><span>${escapeHTML(state.studentData.applications.error)} <button class="button button-secondary button-small" type="button" data-student-retry="applications">Retry applications</button></span></div>` : ""}</div>
-      <div style="display:flex;gap:9px;margin-top:20px;flex-wrap:wrap">${studentBookmarkButton(job.jobId)}${studentApplyButton(job.jobId)}</div>`;
+      <div style="display:flex;gap:9px;margin-top:20px;flex-wrap:wrap">${studentBookmarkButton(job.jobId)}${studentApplyButton(job.jobId)}<button class="button button-secondary button-small" type="button" data-student-analyze-job="${job.jobId}">Check risk</button><button class="button button-danger button-small" type="button" data-student-report-job="${job.jobId}">Report suspicious</button></div>`;
   }
 
   function refreshOpenStudentJobDetails() {
@@ -2610,7 +3118,7 @@
     const resource = state.adminData.reports;
     if (resource.status !== "loaded") return adminResourceMessage(resource, "reports", "reports");
     const filters = state.adminFilters.reports;
-    const rows = resource.data.map((report) => `<article class="listing-row admin-record"><div class="admin-record-copy"><strong>${escapeHTML(report.reason)}</strong><small>Report #${report.reportId} · Job #${report.jobId} · User #${report.userId}</small><small>${escapeHTML(adminDate(report.createdAt))}${report.description ? ` · ${escapeHTML(report.description)}` : ""}</small></div><div class="admin-record-actions">${adminStatusBadge(report.status)}<button class="button button-secondary button-small" type="button" data-admin-detail="report" data-admin-id="${report.reportId}">Details</button></div></article>`).join("");
+    const rows = resource.data.map((report) => `<article class="listing-row admin-record"><div class="admin-record-copy"><strong>${escapeHTML(report.reason)}</strong><small>Report #${report.reportId} · ${report.jobId ? `Job #${report.jobId}` : escapeHTML(report.companyName || report.jobTitle || "External report")} · User #${report.userId}</small><small>${escapeHTML(adminDate(report.createdAt))}${report.recruiterEmail ? ` · ${escapeHTML(report.recruiterEmail)}` : ""}${report.description ? ` · ${escapeHTML(report.description)}` : ""}</small></div><div class="admin-record-actions">${adminStatusBadge(report.status)}<button class="button button-secondary button-small" type="button" data-admin-detail="report" data-admin-id="${report.reportId}">Details</button></div></article>`).join("");
     return `<div class="dash-panel"><div class="panel-heading"><h2>Reports</h2><span class="status-badge">${resource.totalCount === null ? `${resource.data.length} shown` : `${resource.totalCount} total`}</span></div><p class="filter-count">Read-only report oversight. This dashboard does not change report status.</p>
       <form class="admin-filter-form" data-admin-filter="reports"><div class="field"><label for="admin-report-search">Search reason or description</label><input id="admin-report-search" name="search" maxlength="150" value="${escapeHTML(filters.search)}"></div><div class="field"><label for="admin-report-job">Job ID</label><input id="admin-report-job" name="jobId" type="number" min="1" max="2147483647" value="${escapeHTML(filters.jobId)}"></div><div class="field"><label for="admin-report-status">Status</label><input id="admin-report-status" name="status" maxlength="30" value="${escapeHTML(filters.status)}"></div><button class="button button-secondary button-small" type="submit">Apply filters</button></form>
       ${rows ? `<div class="listing-stack">${rows}</div>` : `<div class="empty-state"><strong>No reports match these filters.</strong>Adjust the filters or check again later.</div>`}${adminPaginationMarkup("reports", resource)}
@@ -2621,7 +3129,7 @@
     const resource = state.adminData.analysisResults;
     if (resource.status !== "loaded") return adminResourceMessage(resource, "analysis results", "analysisResults");
     const filters = state.adminFilters.analysisResults;
-    const rows = resource.data.map((analysis) => `<article class="listing-row admin-record"><div class="admin-record-copy"><strong>Analysis #${analysis.analysisId} · Job #${analysis.jobId}</strong><small>Risk score: ${analysis.riskScore} · Risk level: ${escapeHTML(analysis.riskLevel)}</small><small>Analyzed ${escapeHTML(adminDate(analysis.analyzedAt))}</small></div><div class="admin-record-actions"><button class="button button-secondary button-small" type="button" data-admin-detail="analysis" data-admin-id="${analysis.analysisId}">Details</button><button class="button button-secondary button-small" type="button" data-admin-analysis-findings="${analysis.analysisId}">View findings</button></div></article>`).join("");
+    const rows = resource.data.map((analysis) => `<article class="listing-row admin-record"><div class="admin-record-copy"><strong>Analysis #${analysis.analysisId} · ${analysis.jobId ? `Job #${analysis.jobId}` : escapeHTML(analysis.jobTitle || "External submission")}</strong><small>Risk score: ${analysis.riskScore} · Risk level: ${escapeHTML(analysis.riskLevel)}</small><small>Analyzed ${escapeHTML(adminDate(analysis.analyzedAt))}</small></div><div class="admin-record-actions"><button class="button button-secondary button-small" type="button" data-admin-detail="analysis" data-admin-id="${analysis.analysisId}">Details</button><button class="button button-secondary button-small" type="button" data-admin-analysis-findings="${analysis.analysisId}">View findings</button></div></article>`).join("");
     return `<div class="dash-panel"><div class="panel-heading"><h2>Analysis results</h2><span class="status-badge">${resource.totalCount === null ? `${resource.data.length} shown` : `${resource.totalCount} total`}</span></div><p class="filter-count">Read-only risk analysis records.</p>
       <form class="admin-filter-form" data-admin-filter="analysisResults"><div class="field"><label for="admin-analysis-job">Job ID</label><input id="admin-analysis-job" name="jobId" type="number" min="1" max="2147483647" value="${escapeHTML(filters.jobId)}"></div><div class="field"><label for="admin-analysis-risk">Risk level</label><input id="admin-analysis-risk" name="riskLevel" maxlength="20" value="${escapeHTML(filters.riskLevel)}"></div><button class="button button-secondary button-small" type="submit">Apply filters</button></form>
       ${rows ? `<div class="listing-stack">${rows}</div>` : `<div class="empty-state"><strong>No analysis results found.</strong>Adjust the filters or check again later.</div>`}${adminPaginationMarkup("analysisResults", resource)}
@@ -2675,10 +3183,10 @@
       return `<span class="eyebrow">Admin record · Job</span><h2 id="admin-detail-title">${escapeHTML(record.jobTitle)}</h2><div class="profile-grid">${tile("Job ID", `#${escapeHTML(record.jobId)}`)}${tile("Job status", adminStatusBadge(record.jobStatus))}${tile("Company", escapeHTML(company?.companyName || "Company unavailable"))}${tile("Company verification", escapeHTML(company?.verificationStatus || "Unavailable"))}${tile("Domain", escapeHTML(record.domain || "General"))}${tile("Location", escapeHTML(record.location || "Flexible"))}${tile("Experience / Fresher", escapeHTML(record.experienceLevel || "Not specified"))}${tile("Salary", record.salary === null ? "Not listed" : `₹${escapeHTML(new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(record.salary)))} / mo`)}${tile("Recruiter email", escapeHTML(record.recruiterEmail || "Not available"))}${tile("Application URL", isHttpUrl(record.applicationUrl) ? `<a href="${escapeHTML(record.applicationUrl)}" target="_blank" rel="noopener noreferrer">Open application page</a>` : escapeHTML(record.applicationUrl || "Not provided"))}${tile("Registration fee", record.hasRegistrationFee ? "Declared" : "Not declared")}</div>${renderJobTagRow("Technologies", record.technologies, "tech")}${renderJobTagRow("Skills", record.skills, "skill")}${record.hasRegistrationFee || record.hasRegistrationFeeWarning ? `<div class="modal-warning"><strong>Warning: This job requires a registration fee. Exercise caution before proceeding.</strong></div>` : ""}<h3>Job description</h3><p>${escapeHTML(record.description)}</p><h3>Suspicious indicators</h3>${reasons}`;
     }
     if (type === "report") {
-      return `<span class="eyebrow">Admin record · Report</span><h2 id="admin-detail-title">Report #${record.reportId}</h2><div class="profile-grid">${tile("Job ID", escapeHTML(record.jobId))}${tile("Reporting user ID", escapeHTML(record.userId))}${tile("Status", adminStatusBadge(record.status))}${tile("Created", escapeHTML(adminDate(record.createdAt)))}</div><h3>Reason</h3><p>${escapeHTML(record.reason)}</p><h3>Description</h3><p>${escapeHTML(record.description || "No description provided.")}</p>`;
+      return `<span class="eyebrow">Admin record · Report</span><h2 id="admin-detail-title">Report #${record.reportId}</h2><div class="profile-grid">${tile("Job ID", record.jobId ? `#${escapeHTML(record.jobId)}` : "External listing")}${tile("Company / Title", escapeHTML(record.companyName || record.jobTitle || "Not provided"))}${tile("Recruiter email", escapeHTML(record.recruiterEmail || "Not provided"))}${tile("Reporting user ID", escapeHTML(record.userId))}${tile("Status", adminStatusBadge(record.status))}${tile("Created", escapeHTML(adminDate(record.createdAt)))}</div><h3>Reason</h3><p>${escapeHTML(record.reason)}</p><h3>Description / Evidence</h3><p>${escapeHTML(record.supportingEvidence || record.description || "No description provided.")}</p>`;
     }
     if (type === "analysis") {
-      return `<span class="eyebrow">Admin record · Analysis</span><h2 id="admin-detail-title">Analysis #${record.analysisId}</h2><div class="profile-grid">${tile("Job ID", escapeHTML(record.jobId))}${tile("Risk score", escapeHTML(record.riskScore))}${tile("Risk level", adminStatusBadge(record.riskLevel))}${tile("Analyzed", escapeHTML(adminDate(record.analyzedAt)))}</div>`;
+      return `<span class="eyebrow">Admin record · Analysis</span><h2 id="admin-detail-title">Analysis #${record.analysisId}</h2><div class="profile-grid">${tile("Job ID", record.jobId ? `#${escapeHTML(record.jobId)}` : "External submission")}${tile("Title / Company", escapeHTML(record.jobTitle || record.companyName || "Not provided"))}${tile("Risk score", escapeHTML(record.riskScore))}${tile("Risk level", adminStatusBadge(record.riskLevel))}${tile("Analyzed", escapeHTML(adminDate(record.analyzedAt)))}</div>`;
     }
     if (type === "finding") {
       return `<span class="eyebrow">Admin record · Risk finding</span><h2 id="admin-detail-title">${escapeHTML(record.ruleName)}</h2><div class="profile-grid">${tile("Finding ID", escapeHTML(record.findingId))}${tile("Analysis ID", escapeHTML(record.analysisId))}${tile("Points", escapeHTML(record.points))}</div><h3>Explanation</h3><p>${escapeHTML(record.explanation)}</p>`;
@@ -3016,6 +3524,31 @@
       applyToStudentJob(Number(applyButton.dataset.studentApply));
       return;
     }
+    const studentAnalyzeJobButton = target.closest("[data-student-analyze-job]");
+    if (studentAnalyzeJobButton) {
+      runQuickJobRiskCheck(studentAnalyzeJobButton.dataset.studentAnalyzeJob);
+      return;
+    }
+    const studentViewAnalysisButton = target.closest("[data-student-view-analysis]");
+    if (studentViewAnalysisButton) {
+      showStudentAnalysisModal(studentViewAnalysisButton.dataset.studentViewAnalysis);
+      return;
+    }
+    const studentReportAnalysisButton = target.closest("[data-student-report-analysis]");
+    if (studentReportAnalysisButton) {
+      startReportFromAnalysis(studentReportAnalysisButton.dataset.studentReportAnalysis);
+      return;
+    }
+    const studentReportJobButton = target.closest("[data-student-report-job]");
+    if (studentReportJobButton) {
+      startReportFromJob(studentReportJobButton.dataset.studentReportJob);
+      return;
+    }
+    const sampleAnalyzeButton = target.closest("[data-analyze-sample]");
+    if (sampleAnalyzeButton) {
+      prefillAnalyzeSample(sampleAnalyzeButton.dataset.analyzeSample);
+      return;
+    }
     const studentDetailsButton = target.closest("[data-student-job-details]");
     if (studentDetailsButton) {
       showStudentJobDetails(studentDetailsButton.dataset.studentJobDetails);
@@ -3046,6 +3579,12 @@
     } else if (form.matches("[data-student-profile]")) {
       event.preventDefault();
       saveStudentProfile(form);
+    } else if (form.matches("#student-analyze-form")) {
+      event.preventDefault();
+      submitStudentAnalysis(form);
+    } else if (form.matches("#student-report-form")) {
+      event.preventDefault();
+      submitStudentReport(form);
     } else if (form.matches("#recruiter-profile-form")) {
       event.preventDefault();
       saveRecruiterProfile(form);
