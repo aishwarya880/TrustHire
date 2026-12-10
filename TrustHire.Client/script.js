@@ -1111,7 +1111,7 @@
   }
 
   function landingPage() {
-    const miniAvatars = `<span class="mini-avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/hero-portrait.jpg" alt=""><span class="mini-avatar-badge">${svgIcon("check")}</span></span>`;
+    const miniAvatars = `<span class="mini-avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/avatar-2.jpg" alt=""><span class="mini-avatar-badge">${svgIcon("check")}</span></span>`;
     const categories = [
       ["Technology", "engineering", "cat-blue", "layers"],
       ["Design", "design", "cat-sand", "sparkle"],
@@ -1134,7 +1134,7 @@
             <div class="hero-actions">
               <a class="button button-secondary button-pill hero-join-btn" href="#/signup">Join TrustHire <span aria-hidden="true">→</span></a>
               <div class="hero-note-pill">
-                <div class="avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/hero-portrait.jpg" alt=""><span class="avatar-badge">${svgIcon("check")}</span></div>
+                <div class="avatar-stack" aria-hidden="true"><img src="assets/avatar-1.jpg" alt=""><img src="assets/avatar-2.jpg" alt=""><span class="avatar-badge">${svgIcon("check")}</span></div>
                 <span><em>Built for a safer student hiring</em></span>
               </div>
             </div>
@@ -1144,7 +1144,7 @@
             <span class="hero-sparkle one" aria-hidden="true">✦</span>
             <span class="hero-sparkle two" aria-hidden="true">✦</span>
             <div class="hero-visual-frame">
-              <img class="hero-illustration" src="assets/hero-portrait.jpg" alt="Smiling Indian graduate holding a laptop in a modern office workspace" width="460" height="460">
+              <img class="hero-illustration" src="assets/hero-portrait.jpg" alt="Young woman working at a modern office desk with a laptop and notebook" width="460" height="460">
             </div>
             <div class="floating-card trusted">
               <span class="floating-check" aria-hidden="true">${svgIcon("briefcase")}</span>
@@ -1202,7 +1202,7 @@
       <section class="section section-soft" id="about">
         <div class="section-heading"><span class="eyebrow">Made for the next generation</span><h2>A little more confidence<br>for the road ahead.</h2><p>Students deserve a job search that respects their time, ambition, and safety. These are the principles guiding TrustHire.</p></div>
         <div class="quote-grid">
-          <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Good opportunities should be easier to evaluate, and job seekers should never feel rushed into a decision.”</blockquote><div class="quote-person"><img class="quote-avatar-img" src="assets/hero-portrait.jpg" alt="" loading="lazy"><span><strong>Student-first by design</strong><small>A principle behind TrustHire</small></span></div></article>
+          <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Good opportunities should be easier to evaluate, and job seekers should never feel rushed into a decision.”</blockquote><div class="quote-person"><img class="quote-avatar-img" src="assets/avatar-2.jpg" alt="" loading="lazy"><span><strong>Student-first by design</strong><small>A principle behind TrustHire</small></span></div></article>
           <article class="quote-card"><div class="quote-stars">CORE PRINCIPLE</div><blockquote>“Trust signals should help people ask better questions—not replace their own judgment.”</blockquote><div class="quote-person"><img class="quote-avatar-img" src="assets/avatar-1.jpg" alt="" loading="lazy"><span><strong>Built around transparency</strong><small>A TrustHire commitment</small></span></div></article>
         </div>
       </section>
