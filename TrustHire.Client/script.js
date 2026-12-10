@@ -1257,21 +1257,8 @@
 
   function authPage(mode) {
     const signup = mode === "signup";
-    const asideVisual = signup
-      ? `<div class="auth-visual-frame auth-logo-card" role="img" aria-label="TrustHire white logo on application theme background">
-          <div class="auth-logo-emblem" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="2" y="2" width="60" height="60" rx="18" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.5"/>
-              <rect x="17" y="28" width="7" height="19" rx="3.5" fill="#ffffff"/>
-              <rect x="28.5" y="17" width="7" height="30" rx="3.5" fill="#ffffff"/>
-              <rect x="40" y="24" width="7" height="23" rx="3.5" fill="#ffffff"/>
-            </svg>
-          </div>
-          <div class="auth-logo-wordmark"><span>trust<b>hire</b><i>.</i></span><small>Verified companies · Transparent student hiring</small></div>
-        </div>`
-      : `<div class="auth-visual-frame"><img class="auth-illustration auth-illustration-portrait" src="assets/login-team.jpg" alt="Presenter sharing company growth metrics with a team" loading="lazy"></div>`;
     return `<section class="auth-shell" aria-label="${signup ? "Create your account" : "Log in"}">
-      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p>${asideVisual}</div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
+      <aside class="auth-aside"><div class="auth-aside-content"><span class="eyebrow">${signup ? "Your next step starts here" : "Welcome back"}</span><h1>${signup ? "Make room for what’s next." : "Your future is still unfolding."}</h1><p>${signup ? "Create a TrustHire account to explore opportunities with more clarity and care." : "Sign in to continue exploring career opportunities with care."}</p>${signup ? `<div class="auth-visual-frame auth-brand-frame" role="img" aria-label="TrustHire white logo on #806044 brown background"><div class="auth-brand-showcase"><span class="auth-brand-emblem" aria-hidden="true">th</span><span class="auth-brand-wordmark">trust<strong>hire</strong><i>.</i></span></div></div>` : `<div class="auth-visual-frame"><img class="auth-illustration auth-illustration-portrait" src="assets/login-team.jpg" alt="Presenter sharing company growth metrics with a team" loading="lazy"></div>`}</div><div class="auth-aside-note"><b>${svgIcon("shield")}</b><span>Trust is earned. Always review the details.</span></div></aside>
       <div class="auth-main"><div class="auth-form-wrap">
         <span class="eyebrow">${signup ? "Join TrustHire" : "Your account"}</span>
         <h2>${signup ? "Create your account" : "Welcome back"}</h2>
