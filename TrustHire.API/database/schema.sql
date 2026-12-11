@@ -32,6 +32,11 @@ CREATE TABLE [JobListings] (
     [CompanyId] int NULL,
     [JobTitle] nvarchar(150) NOT NULL,
     [Description] nvarchar(max) NOT NULL,
+    [Domain] nvarchar(100) NULL,
+    [Technologies] nvarchar(300) NULL,
+    [Skills] nvarchar(400) NULL,
+    [Location] nvarchar(150) NULL,
+    [ExperienceLevel] nvarchar(120) NULL,
     [RecruiterEmail] nvarchar(150) NULL,
     [ApplicationUrl] nvarchar(2048) NULL,
     [Salary] decimal(12,2) NULL,
@@ -48,12 +53,21 @@ GO
 
 CREATE TABLE [AnalysisResults] (
     [AnalysisId] int NOT NULL IDENTITY,
-    [JobId] int NOT NULL,
+    [JobId] int NULL,
+    [StudentUserId] int NULL,
+    [JobTitle] nvarchar(150) NULL,
+    [CompanyName] nvarchar(150) NULL,
+    [RecruiterEmail] nvarchar(150) NULL,
+    [ApplicationUrl] nvarchar(2048) NULL,
+    [SubmittedDescription] nvarchar(max) NULL,
     [RiskScore] int NOT NULL,
     [RiskLevel] nvarchar(20) NOT NULL,
+    [RiskCategory] nvarchar(80) NULL,
+    [Recommendations] nvarchar(max) NULL,
     [AnalyzedAt] datetime2 NULL DEFAULT (sysdatetime()),
     CONSTRAINT [PK_AnalysisResults] PRIMARY KEY ([AnalysisId]),
-    CONSTRAINT [FK_AnalysisResults_JobListings_JobId] FOREIGN KEY ([JobId]) REFERENCES [JobListings] ([JobId])
+    CONSTRAINT [FK_AnalysisResults_JobListings_JobId] FOREIGN KEY ([JobId]) REFERENCES [JobListings] ([JobId]),
+    CONSTRAINT [FK_AnalysisResults_Users_StudentUserId] FOREIGN KEY ([StudentUserId]) REFERENCES [Users] ([UserId])
 );
 GO
 
@@ -84,13 +98,20 @@ GO
 
 CREATE TABLE [Reports] (
     [ReportId] int NOT NULL IDENTITY,
-    [JobId] int NOT NULL,
+    [JobId] int NULL,
     [UserId] int NOT NULL,
+    [AnalysisId] int NULL,
+    [JobTitle] nvarchar(150) NULL,
+    [CompanyName] nvarchar(150) NULL,
+    [RecruiterEmail] nvarchar(150) NULL,
+    [ApplicationUrl] nvarchar(2048) NULL,
     [Reason] nvarchar(150) NOT NULL,
     [Description] nvarchar(max) NULL,
+    [SupportingEvidence] nvarchar(max) NULL,
     [Status] nvarchar(30) NOT NULL DEFAULT N'Pending',
     [CreatedAt] datetime2 NULL DEFAULT (sysdatetime()),
     CONSTRAINT [PK_Reports] PRIMARY KEY ([ReportId]),
+    CONSTRAINT [FK_Reports_AnalysisResults_AnalysisId] FOREIGN KEY ([AnalysisId]) REFERENCES [AnalysisResults] ([AnalysisId]),
     CONSTRAINT [FK_Reports_JobListings_JobId] FOREIGN KEY ([JobId]) REFERENCES [JobListings] ([JobId]),
     CONSTRAINT [FK_Reports_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([UserId])
 );
@@ -110,6 +131,10 @@ GO
 
 
 CREATE INDEX [IX_AnalysisResults_JobId] ON [AnalysisResults] ([JobId]);
+GO
+
+
+CREATE INDEX [IX_AnalysisResults_StudentUserId] ON [AnalysisResults] ([StudentUserId]);
 GO
 
 
@@ -138,6 +163,10 @@ GO
 
 
 CREATE INDEX [IX_JobListings_UserId] ON [JobListings] ([UserId]);
+GO
+
+
+CREATE INDEX [IX_Reports_AnalysisId] ON [Reports] ([AnalysisId]);
 GO
 
 
