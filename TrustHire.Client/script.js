@@ -1471,7 +1471,7 @@
 
     return `<div class="dashboard-shell">
       <aside class="dashboard-sidebar" aria-label="${roleName} dashboard navigation">
-        <div class="dash-user"><span class="dash-avatar">${role === "admin" ? `<span class="brand-mark" aria-hidden="true">${BRAND_BARS_SVG}</span>` : role === "student" ? "ST" : "RC"}</span><span><strong>${escapeHTML(state.authUser.fullName)}</strong><small>${escapeHTML(state.authUser.email)}</small></span></div>
+        <div class="dash-user"><span class="dash-avatar${role === "admin" ? "" : " has-photo"}">${role === "admin" ? `<span class="brand-mark" aria-hidden="true">${BRAND_BARS_SVG}</span>` : `<img class="dash-avatar-img" src="assets/profile-avatar.jpg" alt="${escapeHTML(state.authUser.fullName)}">`}</span><span><strong>${escapeHTML(state.authUser.fullName)}</strong><small>${escapeHTML(state.authUser.email)}</small></span></div>
         <span class="sidebar-label">Workspace</span><nav class="sidebar-nav" aria-label="Dashboard sections">${navItems.map(([key, label, icon]) => dashboardNavLink(role, key, label, icon)).join("")}</nav>
         <span class="sidebar-label">Explore</span><nav class="sidebar-nav"><a href="#/jobs"><span class="nav-icon" aria-hidden="true">${svgIcon("search")}</span>Explore jobs</a><a href="#/"><span class="nav-icon" aria-hidden="true">${svgIcon("arrowUpRight")}</span>Back to home</a></nav>
         <div class="sidebar-bottom"><a class="text-link" href="#/" data-logout>Log out →</a></div>
@@ -1719,6 +1719,7 @@
     if (resource.status !== "loaded") return studentResourceMessage("profile", "profile information");
     const profile = resource.data;
     return `<div class="dash-panel"><div class="panel-heading"><h2>Profile information</h2><span class="status-badge">Student account</span></div>
+      <div class="profile-avatar-banner"><img class="profile-avatar-photo" src="assets/profile-avatar.jpg" alt="${escapeHTML(profile.fullName)}"><div><strong>${escapeHTML(profile.fullName)}</strong><small>${escapeHTML(profile.email)}</small></div></div>
       <p class="filter-count">You can update your name here. Email changes are not supported by this profile endpoint.</p>
       <form class="dashboard-form" data-student-profile novalidate>
         <div class="field full"><label for="student-profile-name">Full name</label><input id="student-profile-name" name="fullName" type="text" required minlength="2" maxlength="100" value="${escapeHTML(profile.fullName)}"></div>
