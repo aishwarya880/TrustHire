@@ -1087,6 +1087,7 @@
     headerActive(path, anchor);
     updateHeaderActions();
     document.body.classList.toggle("dashboard-view", path.startsWith("/dashboard/"));
+    document.body.classList.toggle("jobs-view", path === "/jobs");
 
     const studentTab = path.startsWith("/dashboard/student/")
       ? path.split("/")[3] || "overview"
@@ -1282,7 +1283,7 @@
   }
 
   function jobsPage() {
-    return `<section class="page-shell" aria-labelledby="jobs-title">
+    return `<section class="page-shell jobs-page" aria-labelledby="jobs-title">
       <div class="page-heading"><div><span class="eyebrow">Find your next step</span><h1 id="jobs-title">Approved opportunities</h1><p>These listings are returned by TrustHire’s authenticated Student service. Review verification and fee information carefully.</p></div><a class="button button-secondary" href="#/dashboard/student/overview">Student dashboard <span aria-hidden="true">→</span></a></div>
       <form class="jobs-toolbar student-jobs-toolbar" id="student-job-filters" role="search">
         <label class="search-wrap"><span class="sr-only">Search approved jobs</span><input class="search-input" type="search" name="q" value="${escapeHTML(state.studentJobsSearch)}" placeholder="Search title, company, or description"></label>
