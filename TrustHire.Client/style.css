@@ -493,6 +493,18 @@ button.text-link { padding: 0; border: 0; background: transparent; cursor: point
 .risk-rec-item { padding: 10px 12px; border-left: 3px solid var(--moss); border-radius: 0 9px 9px 0; background: #f5f5ee; color: #4f5243; font-size: 11px; line-height: 1.55; }
 .risk-trust-item { padding: 10px 12px; border-left: 3px solid #6b874f; border-radius: 0 9px 9px 0; background: #f1f6ec; color: #3f582c; font-size: 11px; line-height: 1.55; }
 .analyzer-sample-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.dashboard-main .preview-banner,
+.dashboard-main .dashboard-stat,
+.dashboard-main .dashboard-stat:hover,
+.dashboard-main .dash-panel,
+.dashboard-main .listing-row,
+.dashboard-main .job-result,
+.dashboard-main .job-result:hover,
+.dashboard-main .safety-card,
+.dashboard-main .risk-report-card,
+.dashboard-main .info-tile,
+.dashboard-main .icon-button { border: 0.5mm solid #825e3f; }
+.dashboard-main .empty-state { border: 0.5mm dashed #825e3f; }
 
 .toast-region { position: fixed; z-index: 100; top: 90px; right: 22px; display: grid; gap: 9px; pointer-events: none; }
 .dashboard-view .toast-region { top: auto; bottom: 22px; }
