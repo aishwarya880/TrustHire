@@ -176,7 +176,13 @@
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     mapPin: '<path d="M12 21s6-5.6 6-10.5a6 6 0 1 0-12 0C6 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
-    arrowRight: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'
+    arrowRight: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    bars: '<path d="M5 19v-5M10 19V9M15 19v-7M20 19V5"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 9.5h17"/>',
+    bookmark: '<path d="M6 4h12v16l-6-4-6 4V4Z"/>',
+    lightbulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.5 1.3 2.4h5c.1-.9.6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/>',
+    mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 5.5L19.5 7"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.5-3.5M4 4v4h4M4 13a8 8 0 0 0 14.5 3.5M20 20v-4h-4"/>'
   };
 
   function svgIcon(name, className = "ui-icon") {
@@ -1516,22 +1522,23 @@
 
     return `<div class="dashboard-shell">
       <aside class="dashboard-sidebar" aria-label="${roleName} dashboard navigation">
-        <div class="dash-user"><span class="dash-avatar${role === "admin" ? "" : " has-photo"}">${role === "admin" ? `<span class="brand-mark" aria-hidden="true">${BRAND_BARS_SVG}</span>` : `<img class="dash-avatar-img" src="assets/profile-avatar.jpg" alt="${escapeHTML(state.authUser.fullName)}">`}</span><span><strong>${escapeHTML(state.authUser.fullName)}</strong><small>${escapeHTML(state.authUser.email)}</small></span></div>
-        <span class="sidebar-label">Workspace</span><nav class="sidebar-nav" aria-label="Dashboard sections">${navItems.map(([key, label, icon]) => dashboardNavLink(role, key, label, icon)).join("")}</nav>
+        <div class="dash-user"><span class="dash-avatar${role === "admin" ? "" : " has-photo"}">${role === "admin" ? `<span class="brand-mark" aria-hidden="true">${BRAND_BARS_SVG}</span>` : `<img class="dash-avatar-img" src="assets/profile-avatar.jpg" alt="${escapeHTML(state.authUser.fullName)}">`}</span><span class="dash-user-meta"><strong>${escapeHTML(state.authUser.fullName.split(/\s+/)[0])}</strong><small>${escapeHTML(roleName)}</small><span class="dash-verified-chip">${svgIcon("check")} Verified</span></span></div>
+        <span class="sidebar-label">Main navigation</span><nav class="sidebar-nav" aria-label="Dashboard sections">${navItems.map(([key, label, icon]) => dashboardNavLink(role, key, label, icon)).join("")}</nav>
         <span class="sidebar-label">Explore</span><nav class="sidebar-nav"><a href="#/jobs"><span class="nav-icon" aria-hidden="true">${svgIcon("search")}</span>Explore jobs</a><a href="#/"><span class="nav-icon" aria-hidden="true">${svgIcon("arrowUpRight")}</span>Back to home</a></nav>
         <div class="sidebar-bottom"><a class="text-link" href="#/" data-logout>Log out →</a></div>
       </aside>
       <section class="dashboard-main"><div class="dashboard-main-inner">
-        <div class="dashboard-topbar"><div><span class="eyebrow">${roleName} workspace</span><h1>${dashboardHeading(role, tab)}</h1><p>${dashboardSubheading(role, tab)}</p></div><div class="dash-top-actions"><button class="icon-button mobile-dashboard-menu" type="button" aria-label="Open dashboard menu" aria-expanded="false">${svgIcon("menu")}</button><button class="icon-button" type="button" data-notifications aria-label="Preview notifications">${svgIcon("bell")}<span class="notification-dot"></span></button>${role === "recruiter" && tab === "overview" ? `<a class="button button-primary button-small" href="#/dashboard/recruiter/post-job">+ Post a job</a>` : ""}${role === "student" && tab === "overview" ? `<a class="button button-primary button-small" href="#/dashboard/student/analyze">Check job risk</a>` : ""}</div></div>
-        <div class="preview-banner" role="note"><span aria-hidden="true">${svgIcon("info")}</span><span><strong>${role === "student" || role === "recruiter" || role === "admin" ? `${roleName} services connected.` : "Preview only."}</strong> ${dashboardNotice}</span></div>
+        <div class="dashboard-topbar"><div><span class="eyebrow">${roleName} workspace</span><h1>${dashboardHeading(role, tab)}</h1><p>${dashboardSubheading(role, tab)}</p></div><div class="dash-top-actions"><button class="icon-button mobile-dashboard-menu" type="button" aria-label="Open dashboard menu" aria-expanded="false">${svgIcon("menu")}</button><button class="icon-button" type="button" data-notifications aria-label="Preview notifications">${svgIcon("bell")}<span class="notification-dot"></span></button>${role === "recruiter" && tab === "overview" ? `<a class="button button-primary button-small" href="#/dashboard/recruiter/post-job">+ Post a job</a>` : ""}${role === "student" && tab === "overview" ? `<a class="button button-primary button-small dash-cta-btn" href="#/dashboard/student/analyze">${svgIcon("shield")} Check Job Risk</a>` : ""}</div></div>
+        <div class="preview-banner" role="note"><span class="preview-banner-icon" aria-hidden="true">${svgIcon("shield")}</span><span><strong>${role === "student" || role === "recruiter" || role === "admin" ? `${roleName} services connected.` : "Preview only."}</strong> ${dashboardNotice}</span></div>
         ${dashboardContent(role, tab)}
       </div></section>
     </div>`;
   }
 
   function dashboardHeading(role, tab) {
+    const firstName = escapeHTML(state.authUser.fullName.split(/\s+/)[0]);
     const headings = {
-      student: { overview: `Welcome back, ${state.authUser.fullName.split(/\s+/)[0]}.`, analyze: "Job & internship risk analyzer", report: "Report a suspicious opportunity", saved: "Your saved jobs", applications: "Application tracker", profile: "Your profile", notifications: "Notifications" },
+      student: { overview: `Welcome back, <span class="dash-name-accent">${firstName}.</span><svg class="dash-title-burst" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M8 22 14 7M14 23l11-9M16 26h10" stroke="#7c4f28" stroke-width="2.2" stroke-linecap="round"/></svg>`, analyze: "Job & internship risk analyzer", report: "Report a suspicious opportunity", saved: "Your saved jobs", applications: "Application tracker", profile: "Your profile", notifications: "Notifications" },
       recruiter: { overview: "Your hiring, at a glance.", jobs: "Manage your listings", "post-job": "Share an opportunity", applicants: "Applicant overview", company: "Company profile", profile: "Your profile", notifications: "Notifications" },
       admin: { overview: "Platform overview", users: "Manage users", companies: "Company review", listings: "Review job listings", suspicious: "Suspicious jobs", reports: "Reports", analysis: "Analysis results", risks: "Risk findings", applications: "Application oversight" }
     };
@@ -1542,7 +1549,7 @@
     if (role === "student") {
       if (tab === "analyze") return "Submit a job or internship description, inspect suspicious indicators, and review your risk score.";
       if (tab === "report") return "Flag suspicious recruiters or listings with supporting evidence for admin review.";
-      return "Your risk analyses, reported jobs, saved opportunities, and applications from TrustHire.";
+      return "You’re all set! Explore genuine opportunities and take the next step in your career.";
     }
     if (role === "recruiter") return tab === "post-job" ? "Create or update a listing using your verified company account." : "Your recruiter account data is connected to TrustHire.";
     return "Admin workspace · Authorized review and oversight tools.";
@@ -1555,7 +1562,11 @@
   }
 
   function stats(items) {
-    return `<div class="dashboard-stats">${items.map(([label, value, note]) => `<article class="dashboard-stat"><span>${label}</span><strong>${value}</strong><small>${note}</small></article>`).join("")}</div>`;
+    const fallbackIcons = ["briefcase", "shield", "flag", "heart"];
+    return `<div class="dashboard-stats">${items.map(([label, value, note, iconName], index) => {
+      const icon = iconName || fallbackIcons[index % fallbackIcons.length];
+      return `<article class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">${svgIcon(icon)}</span><div class="dashboard-stat-copy"><span>${label}</span><strong>${value}</strong><small>${note}</small></div></article>`;
+    }).join("")}</div>`;
   }
 
   function riskTone(level) {
@@ -1713,18 +1724,18 @@
     const resourceCount = (resource) => resource.status === "loaded" ? String(resource.data.length) : "—";
     const profileResource = state.studentData.profile;
     const profileMarkup = profileResource.status === "loaded"
-      ? `<div class="dash-profile-summary"><strong>${escapeHTML(profileResource.data.fullName)}</strong><small>${escapeHTML(profileResource.data.email)}</small></div>`
+      ? `<div class="dash-profile-card-row"><img class="dash-profile-photo" src="assets/profile-avatar.jpg" alt="${escapeHTML(profileResource.data.fullName)}"><div class="dash-profile-summary"><strong>${escapeHTML(profileResource.data.fullName)}</strong><small>${svgIcon("mail")} ${escapeHTML(profileResource.data.email)}</small></div></div>`
       : studentResourceMessage("profile", "profile information");
     const recentAnalysesMarkup = analysesResource.status !== "loaded"
       ? studentResourceMessage("analyses", "analyzed jobs")
       : analysesResource.data.length
-        ? `<div class="listing-stack">${analysesResource.data.slice(0, 3).map((item) => `<div class="listing-row"><span><strong>${escapeHTML(item.jobTitle || "Submitted opportunity")} · Score ${escapeHTML(item.riskScore)}/100</strong><small>${escapeHTML(item.companyName || "External check")} · ${escapeHTML(formatStudentDate(item.analyzedAt))}</small></span><span class="table-actions">${studentRiskBadge(item)}<button class="button button-secondary button-small" type="button" data-student-view-analysis="${item.analysisId}">Report</button></span></div>`).join("")}</div>`
+        ? `<div class="listing-stack">${analysesResource.data.slice(0, 3).map((item) => `<div class="listing-row analysis-dash-row"><span class="analysis-row-main"><span class="analysis-row-icon" aria-hidden="true">${svgIcon("building")}</span><span><strong>${escapeHTML(item.jobTitle || "Submitted opportunity")} — ${escapeHTML(item.companyName || "External check")} (${escapeHTML(item.riskScore)}/100)</strong><small><span class="analysis-meta-item">${svgIcon("check")} Verified check</span><span class="analysis-meta-item">${svgIcon("calendar")} ${escapeHTML(formatStudentDate(item.analyzedAt))}</span></small></span></span><span class="table-actions">${studentRiskBadge(item)}<button class="button button-secondary button-small" type="button" data-student-view-analysis="${item.analysisId}">Report</button></span></div>`).join("")}</div>`
         : `<div class="empty-state"><strong>No analyses yet.</strong>Paste a job description in <a href="#/dashboard/student/analyze">Risk analyzer</a> to inspect risk indicators.</div>`;
     const recentReportsMarkup = reportsResource.status !== "loaded"
       ? studentResourceMessage("reports", "reported opportunities")
       : reportsResource.data.length
         ? `<div class="listing-stack">${reportsResource.data.slice(0, 3).map((rep) => `<div class="application-row"><span><strong>${escapeHTML(rep.jobTitle || rep.companyName || "Reported job")}</strong><small>${escapeHTML(rep.reason)} · ${escapeHTML(formatStudentDate(rep.createdAt))}</small></span><span class="status-badge pending">${escapeHTML(rep.status)}</span></div>`).join("")}</div>`
-        : `<div class="empty-state"><strong>No reported opportunities.</strong>Flag any suspicious recruiter from <a href="#/dashboard/student/report">Report suspicious</a>.</div>`;
+        : `<div class="empty-state dash-empty-shield"><span class="empty-shield-icon" aria-hidden="true">${svgIcon("shield")}</span><strong>No suspicious jobs reported yet</strong><span>Keep exploring safely!</span><a class="text-link" href="#/dashboard/student/report" style="margin-top:8px">Report suspicious →</a></div>`;
     const recentSavedMarkup = bookmarksResource.status !== "loaded"
       ? studentResourceMessage("bookmarks", "saved opportunities")
       : bookmarksResource.data.length
@@ -1736,14 +1747,15 @@
         ? `<div class="jobs-results">${jobsResource.data.slice(0, 2).map((job) => studentJobCard(job)).join("")}</div>`
         : `<div class="empty-state"><strong>No approved listings are available right now.</strong>Please check again later.</div>`;
 
-    return `${stats([["Approved listings", resourceCount(jobsResource), "From TrustHire"], ["Analyzed jobs", resourceCount(analysesResource), "With risk scores"], ["Reported jobs", resourceCount(reportsResource), "Safety reports"], ["Saved opportunities", resourceCount(bookmarksResource), "Bookmarked by you"]])}
+    return `${stats([["Approved listings", resourceCount(jobsResource), "↑ From TrustHire", "briefcase"], ["Analyzed jobs", resourceCount(analysesResource), "↑ With risk scores", "bookmark"], ["Reported jobs", resourceCount(reportsResource), "Safety reports", "heart"], ["Saved opportunities", resourceCount(bookmarksResource), "Bookmarked by you", "star"]])}
       <div class="dashboard-columns"><div>
-        <div class="dash-panel"><div class="panel-heading"><h2>Previously analyzed jobs & risk scores</h2><a href="#/dashboard/student/analyze">Analyze another →</a></div>${recentAnalysesMarkup}</div>
+        <div class="dash-panel"><div class="panel-heading"><h2><span class="panel-heading-icon" aria-hidden="true">${svgIcon("bars")}</span> Previously analyzed jobs &amp; risk scores</h2><a href="#/dashboard/student/analyze">View all →</a></div>${recentAnalysesMarkup}</div>
+        <div class="stay-safe-banner"><span class="stay-safe-icon" aria-hidden="true">${svgIcon("lightbulb")}</span><div class="stay-safe-copy"><strong>Stay Safe, Stay Informed</strong><small>Always verify companies, avoid upfront fees, and report suspicious job postings.</small></div><a class="button button-primary button-small" href="#/#safety">Learn More <span aria-hidden="true">→</span></a></div>
         <div class="dash-panel"><div class="panel-heading"><h2>Approved opportunities</h2><a href="#/jobs">Browse all →</a></div>${jobsMarkup}</div>
       </div>
       <div>
         <div class="dash-panel"><div class="panel-heading"><h2>Your profile</h2><a href="#/dashboard/student/profile">Edit profile →</a></div>${profileMarkup}</div>
-        <div class="dash-panel"><div class="panel-heading"><h3>Reported opportunities</h3><a href="#/dashboard/student/report">Manage / File →</a></div>${recentReportsMarkup}</div>
+        <div class="dash-panel"><div class="panel-heading"><h3>Reported opportunities</h3><a href="#/dashboard/student/report">View all →</a></div>${recentReportsMarkup}</div>
         <div class="dash-panel"><div class="panel-heading"><h3>Saved opportunities</h3><a href="#/dashboard/student/saved">View all →</a></div>${recentSavedMarkup}</div>
         <div class="safety-card"><img class="safety-thumb" src="assets/workspace-empty.jpg" alt="" loading="lazy"><h3>Before you apply</h3><p>Use the Risk analyzer to inspect job descriptions, recruiter emails, and application links before sharing documents or attending interviews.</p><a class="button button-primary button-small" href="#/dashboard/student/analyze">Open risk analyzer →</a></div>
       </div></div>`;
