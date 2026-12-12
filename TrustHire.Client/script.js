@@ -171,7 +171,12 @@
     users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 19h5a4.5 4.5 0 0 0-3.8-4.4"/>',
     handshake: '<path d="m11 17 2 2a1.4 1.4 0 0 0 2-2l-1-1"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-4-4a3 3 0 0 0-4.2 0l-1.5 1.5a2.1 2.1 0 0 1-3-3L9 5.8a4 4 0 0 1 5.6 0L20 11"/><path d="m4 12 4.5 4.5"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/>',
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    star: '<path d="m12 3 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8L12 3Z"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    mapPin: '<path d="M12 21s6-5.6 6-10.5a6 6 0 1 0-12 0C6 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
+    arrowRight: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'
   };
 
   function svgIcon(name, className = "ui-icon") {
@@ -1284,13 +1289,39 @@
 
   function jobsPage() {
     return `<section class="page-shell jobs-page" aria-labelledby="jobs-title">
-      <div class="page-heading"><div><span class="eyebrow">Find your next step</span><h1 id="jobs-title">Approved opportunities</h1><p>These listings are returned by TrustHire’s authenticated Student service. Review verification and fee information carefully.</p></div><a class="button button-secondary" href="#/dashboard/student/overview">Student dashboard <span aria-hidden="true">→</span></a></div>
-      <form class="jobs-toolbar student-jobs-toolbar" id="student-job-filters" role="search">
-        <label class="search-wrap"><span class="sr-only">Search approved jobs</span><input class="search-input" type="search" name="q" value="${escapeHTML(state.studentJobsSearch)}" placeholder="Search title, company, or description"></label>
+      <div class="jobs-hero">
+        <div class="jobs-hero-copy">
+          <span class="jobs-hero-pill"><span class="jobs-pill-icon" aria-hidden="true">${svgIcon("star")}</span> Find Your Next Step</span>
+          <h1 id="jobs-title">Approved opportunities.<br><span>Build your future.</span></h1>
+          <p>These listings are returned by TrustHire’s authenticated Student service. Review verification and fee information carefully.</p>
+          <div class="jobs-hero-badges" aria-label="Platform highlights">
+            <span><b>${svgIcon("shield")}</b><span>Verified Companies</span></span>
+            <span><b>${svgIcon("lock")}</b><span>Safe &amp; Secure</span></span>
+            <span><b>${svgIcon("bolt")}</b><span>Real Opportunities</span></span>
+          </div>
+        </div>
+        <div class="jobs-hero-visual">
+          <span class="jobs-hero-circle" aria-hidden="true"></span>
+          <svg class="jobs-hero-burst" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M16 4v9M6 12l7 5M4 23h9" stroke="#7c5634" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <div class="jobs-hero-frame"><img src="assets/jobs-hero-desk.jpg" alt="Sunlit workspace desk with laptop, plant, and TrustHire mug" width="640" height="400"></div>
+        </div>
+      </div>
+      <form class="jobs-search-pill" id="student-job-filters" role="search">
+        <label class="jobs-search-field"><span class="sr-only">Search approved jobs</span><span class="jobs-search-icon" aria-hidden="true">${svgIcon("search")}</span><input type="search" name="q" value="${escapeHTML(state.studentJobsSearch)}" placeholder="Search for job title, company, or location..."></label>
+        <button class="button button-primary jobs-search-btn" type="submit">${svgIcon("search")} Search</button>
       </form>
       <div id="student-jobs-actions-status" aria-live="polite"></div>
-      <div class="jobs-layout"><div><p class="filter-count" id="student-jobs-count" aria-live="polite"></p><div class="jobs-results" id="student-jobs-results"></div></div>
-        <aside class="safety-card"><img class="safety-thumb browse-jobs-thumb" src="assets/browse-opportunities.jpg" alt="Magnifying glass over newspaper job listings" loading="lazy"><h3>Take a moment to check</h3><p>Verification is a status signal, not a guarantee. Confirm company details independently and never pay a fee to apply for a job.</p><a class="button button-secondary button-small" href="#/#safety">Read safety tips <span aria-hidden="true">→</span></a></aside>
+      <p class="jobs-count-row" id="student-jobs-count" aria-live="polite"></p>
+      <div class="jobs-layout">
+        <div class="jobs-results" id="student-jobs-results"></div>
+        <aside class="safety-card jobs-safety-card">
+          <div class="jobs-safety-media"><img class="safety-thumb browse-jobs-thumb" src="assets/browse-opportunities.jpg" alt="Magnifying glass over newspaper job listings" loading="lazy"></div>
+          <a class="jobs-safety-foot" href="#/#safety">
+            <span class="jobs-safety-bolt" aria-hidden="true">${svgIcon("bolt")}</span>
+            <span class="jobs-safety-copy"><strong>Take a moment to check</strong><small>Stay informed. Avoid fake job offers.</small></span>
+            <span class="jobs-safety-arrow" aria-hidden="true">${svgIcon("arrowRight")}</span>
+          </a>
+        </aside>
       </div>
     </section>`;
   }
@@ -1391,24 +1422,37 @@
     const company = job.companyName || "Company information unavailable";
     const letter = company === "Company information unavailable" ? title.slice(0, 1) : company.slice(0, 1);
     const showApply = options.showApply !== false;
+    const verificationStatus = typeof job.companyVerificationStatus === "string"
+      ? job.companyVerificationStatus.trim()
+      : "";
+    const isVerified = verificationStatus.toLowerCase() === "verified";
+    const salaryDisplay = job.salary !== null && job.salary !== undefined
+      ? `₹ ${Number.isFinite(Number(job.salary)) ? new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(job.salary)) : escapeHTML(String(job.salary))} / mo`
+      : "Salary not listed";
     const metaParts = [
-      `<span>Job ID: #${escapeHTML(jobId)}</span>`,
-      job.domain ? `<span>${escapeHTML(job.domain)}</span>` : "",
-      job.location ? `<span>${escapeHTML(job.location)}</span>` : "",
-      job.experienceLevel ? `<span>${escapeHTML(job.experienceLevel)}</span>` : "",
-      `<span>${studentSalaryLabel(job.salary)}</span>`,
-      `<span>${escapeHTML(job.jobStatus)}</span>`
+      `<span>${svgIcon("briefcase")} Job ID: #${escapeHTML(jobId)}</span>`,
+      job.domain ? `<span>${svgIcon("building")} ${escapeHTML(job.domain)}</span>` : "",
+      job.location ? `<span>${svgIcon("mapPin")} ${escapeHTML(job.location)}</span>` : "",
+      job.experienceLevel ? `<span>${svgIcon("user")} ${escapeHTML(job.experienceLevel)}</span>` : "",
+      `<span>${escapeHTML(salaryDisplay)}</span>`
     ].filter(Boolean).join("");
+    const verifiedBadge = isVerified
+      ? `<span class="job-verified-pill verified">${svgIcon("check")} Verified Company</span>`
+      : `<span class="job-verified-pill unverified">${svgIcon("alert")} ${escapeHTML(verificationStatus || "Unverified")}</span>`;
+    const statusLower = String(job.jobStatus || "Approved").toLowerCase();
     return `<article class="job-result" data-student-job="${jobId}">
-      <div class="job-result-top"><div class="job-result-title">${iconMark(letter)}<div><h2>${escapeHTML(title)}</h2><p>${escapeHTML(company)}</p></div></div>${studentBookmarkButton(jobId)}</div>
+      <div class="job-result-top">
+        <div class="job-result-title">${iconMark(letter)}<div><h2>${escapeHTML(title)}</h2><p class="job-company-line">${escapeHTML(company)}${isVerified ? ` <span class="company-verified-tick" title="Verified company">${svgIcon("check")}</span>` : ""}</p></div></div>
+        <div class="job-result-top-actions">${verifiedBadge}${studentBookmarkButton(jobId)}</div>
+      </div>
       <div class="job-meta">${metaParts}</div>
-      ${studentVerificationLabel(job)}
-      ${job.description ? `<p class="job-summary-snippet">${escapeHTML(truncateJobText(job.description, 170))}</p>` : ""}
-      ${renderJobTagRow("Tech", job.technologies, "tech")}
-      ${renderJobTagRow("Skills", job.skills, "skill")}
-      ${job.recruiterEmail ? `<p class="job-recruiter-line">Recruiter email: <strong>${escapeHTML(job.recruiterEmail)}</strong></p>` : ""}
+      <div class="job-status-row"><span class="job-status-pill ${escapeHTML(statusLower)}"><i class="status-dot"></i>${escapeHTML(job.jobStatus || "Approved")}</span></div>
+      ${job.description ? `<p class="job-summary-snippet">${escapeHTML(truncateJobText(job.description, 175))}</p>` : ""}
       ${job.hasRegistrationFee ? `<p class="job-warning" role="note"><strong>Warning: This job requires a registration fee. Exercise caution before proceeding.</strong></p>` : ""}
-      <div class="job-result-bottom"><span class="filter-count">${job.createdAt ? `Posted ${escapeHTML(formatStudentDate(job.createdAt))}` : "Approved opportunity"}</span><div><button class="button button-quiet button-small" type="button" data-student-analyze-job="${jobId}">Check risk</button><button class="button button-quiet button-small" type="button" data-student-report-job="${jobId}">Report</button><button class="button button-secondary button-small" type="button" data-student-job-details="${jobId}">View details</button>${showApply ? studentApplyButton(jobId) : ""}</div></div>
+      <div class="job-result-bottom">
+        <div class="job-result-tags">${renderJobTagRow("Tech", job.technologies, "tech")}${renderJobTagRow("Skills", job.skills, "skill")}${job.recruiterEmail ? `<p class="job-recruiter-line">Recruiter: <strong>${escapeHTML(job.recruiterEmail)}</strong></p>` : ""}</div>
+        <div class="job-card-actions"><button class="button button-quiet button-small" type="button" data-student-analyze-job="${jobId}">Check risk</button><button class="button button-quiet button-small" type="button" data-student-report-job="${jobId}">Report</button>${showApply ? studentApplyButton(jobId) : ""}<button class="button button-primary button-pill button-small" type="button" data-student-job-details="${jobId}">View Details <span aria-hidden="true">→</span></button></div>
+      </div>
     </article>`;
   }
 
@@ -1439,7 +1483,7 @@
 
     const query = state.studentJobsSearch.trim().toLowerCase();
     const matched = resource.data.filter((job) => jobSearchBlob(job).includes(query));
-    count.textContent = `${matched.length} approved ${matched.length === 1 ? "listing" : "listings"}`;
+    count.innerHTML = `${svgIcon("grid")}<span>${matched.length} approved ${matched.length === 1 ? "listing" : "listings"}</span>`;
     results.innerHTML = matched.length
       ? matched.map((job) => studentJobCard(job)).join("")
       : `<div class="empty-state"><strong>${resource.data.length ? "No approved jobs match your search." : "No approved listings are available right now."}</strong>${resource.data.length ? "Try another search term." : "Please check again later."}</div>`;
@@ -3540,6 +3584,10 @@
       event.preventDefault();
       state.studentJobsSearch = String(form.elements.q?.value || "").trim();
       navigate("/jobs");
+    } else if (form.matches("#student-job-filters")) {
+      event.preventDefault();
+      state.studentJobsSearch = String(form.elements.q?.value || "");
+      renderStudentJobs();
     } else if (form.matches("[data-auth-form]")) {
       event.preventDefault();
       handleAuthSubmit(form);
