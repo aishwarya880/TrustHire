@@ -1,0 +1,14 @@
+name: Keep TrustHire API Warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake TrustHire API and SQL connection pool
+        run: |
+          curl -fsS --retry 2 --max-time 60 "https://trusthire-api-plf1.onrender.com/api/health?warm=1"

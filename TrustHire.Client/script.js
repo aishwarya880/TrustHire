@@ -1124,6 +1124,7 @@
       footer.className = "site-footer";
       footer.innerHTML = footerMarkup;
     } else if (path === "/login" || path === "/signup") {
+      window.TrustHireApi.warmUp?.();
       main.innerHTML = authPage(path === "/signup" ? "signup" : "login");
       footer.className = "site-footer auth-footer";
       footer.innerHTML = `<div class="footer-bottom"><p>© ${new Date().getFullYear()} TrustHire</p><p>Never pay a fee to apply for a job.</p></div>`;
@@ -3295,6 +3296,10 @@
 
     submitButton.disabled = true;
     submitButton.textContent = isSignup ? "Creating account…" : "Signing in…";
+    const slowWakeTimer = setTimeout(() => {
+      submitButton.textContent = "Waking up server…";
+      setAuthMessage(form, "Waking up the cloud server — the first request after inactivity can take up to 30 seconds.", true);
+    }, 3500);
     try {
       if (isSignup) {
         await window.TrustHireApi.post(`/api/auth/register/${role.toLowerCase()}`, {
@@ -3339,6 +3344,7 @@
       }
       setAuthMessage(form, requestError?.message || "We couldn't complete your request. Please try again.");
     } finally {
+      clearTimeout(slowWakeTimer);
       submitButton.disabled = false;
       submitButton.innerHTML = originalButtonMarkup;
     }

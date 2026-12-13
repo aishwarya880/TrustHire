@@ -266,8 +266,20 @@ app.MapGet("/", () =>
 });
 
 // HEALTH CHECK
-app.MapGet("/api/health", () =>
+app.MapGet("/api/health", async (HttpRequest req, TrustHireDbContext db, CancellationToken cancellationToken) =>
 {
+    if (string.Equals(req.Query["warm"], "1", StringComparison.Ordinal))
+    {
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync("SELECT 1", cancellationToken);
+        }
+        catch
+        {
+            // Warm-up query is best-effort; still report API running status.
+        }
+    }
+
     return Results.Ok(new
     {
         Application = "TrustHire",

@@ -115,16 +115,45 @@
 
     if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
 
+    const timeoutMs = Number.isFinite(options.timeoutMs) ? options.timeoutMs : 65000;
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    let timeoutId = null;
+    let abortForwarder = null;
+    if (controller) {
+      if (options.signal) {
+        if (options.signal.aborted) controller.abort(options.signal.reason);
+        else {
+          abortForwarder = () => controller.abort(options.signal.reason);
+          options.signal.addEventListener("abort", abortForwarder, { once: true });
+        }
+      }
+      if (timeoutMs > 0) {
+        timeoutId = setTimeout(() => controller.abort("TIMEOUT"), timeoutMs);
+      }
+    }
+
     const init = { method, headers };
-    if (options.signal) init.signal = options.signal;
+    if (controller) init.signal = controller.signal;
+    else if (options.signal) init.signal = options.signal;
     if (body !== undefined) init.body = serializedBody;
 
     let response;
     try {
       response = await fetch(url, init);
     } catch (error) {
+      if (controller?.signal?.aborted && controller.signal.reason === "TIMEOUT") {
+        throw new ApiError("The server took too long to respond while waking up. Please try again in a few seconds.", {
+          code: "REQUEST_TIMEOUT",
+          cause: error
+        });
+      }
       if (error instanceof TypeError) throw networkError(error);
       throw error;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (abortForwarder && options.signal) {
+        options.signal.removeEventListener("abort", abortForwarder);
+      }
     }
 
     const { body: responseBody, invalidJson } = await readResponse(response);
@@ -172,6 +201,31 @@
     return request("DELETE", path, undefined, options);
   }
 
+  let lastWarmUpAt = 0;
+  let warmUpInFlight = null;
+
+  function warmUp(force = false) {
+    if (!BASE_URL || config?.configurationError) return Promise.resolve(false);
+    const now = Date.now();
+    if (!force && warmUpInFlight) return warmUpInFlight;
+    if (!force && now - lastWarmUpAt < 180000) return Promise.resolve(true);
+
+    lastWarmUpAt = now;
+    warmUpInFlight = fetch(makeUrl("/api/health?warm=1"), {
+      method: "GET",
+      headers: { Accept: "application/json" }
+    })
+      .then((res) => res.ok)
+      .catch(() => {
+        lastWarmUpAt = 0;
+        return false;
+      })
+      .finally(() => {
+        warmUpInFlight = null;
+      });
+    return warmUpInFlight;
+  }
+
   const client = Object.freeze({
     baseUrl: BASE_URL,
     ApiError,
@@ -180,6 +234,7 @@
     post,
     put,
     delete: deleteRequest,
+    warmUp,
     setAccessToken(token) {
       if (typeof token !== "string" || !token.trim()) {
         throw new ApiError("A non-empty access token is required.", {
@@ -198,4 +253,6 @@
     writable: false,
     configurable: false
   });
+
+  warmUp();
 })();
